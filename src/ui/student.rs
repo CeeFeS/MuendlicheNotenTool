@@ -1,4 +1,4 @@
-//! Schülerblatt: alle Stunden mit Wert, Notiz und Korrekturverlauf, dazu Rechenweg und
+//! Bewertungsblatt: alle Stunden mit Wert, Notiz und Korrekturverlauf, dazu Rechenweg und
 //! Umrechnungstabelle. Zum Zeigen, Drucken oder als PDF, wenn ein Kind nachfragt.
 
 use rune::{El, FileDialogOptions, Tx, col, el, row, text};
@@ -25,9 +25,9 @@ fn pdf_speichern(s: &mut App, id: Id, tx: &mut Tx) {
     let Some(kurs) = s.ui.kurs else { return };
     let Some(d) = s.daten() else { return };
     let pdf = crate::report::schuelerblatt(d, kurs, id, s.ui.hj);
-    let name = format!("Schuelerblatt {} {}.pdf", d.schueler_name(id), d.kurs_name(kurs)).replace(['/', '\\', ':'], "-");
+    let name = format!("Bewertungsblatt {} {}.pdf", d.schueler_name(id), d.kurs_name(kurs)).replace(['/', '\\', ':'], "-");
     let mut optionen = FileDialogOptions::new().filter("PDF-Dokument", &["pdf"]);
-    optionen.title = "Schülerblatt als PDF speichern".into();
+    optionen.title = "Bewertungsblatt als PDF speichern".into();
     optionen.file_name = Some(name);
     tx.save_file(optionen, move |s: &mut App, ergebnis, tx: &mut Tx| match ergebnis {
         Ok(Some(pfad)) => match crate::store::atomar_schreiben(&pfad, &pdf) {
@@ -59,7 +59,7 @@ pub fn ansicht(s: &App, id: Id) -> El {
                 s.ui.screen = Screen::Uebersicht;
                 tx.instant();
             })),
-            oberzeile: format!("{} · {} · Schülerblatt", d.kurs_name(kurs_id), e.halbjahre[s.ui.hj].name),
+            oberzeile: format!("{} · {} · Bewertungsblatt", d.kurs_name(kurs_id), e.halbjahre[s.ui.hj].name),
             titel: kind.vorname.clone(),
             hand: kind.nachname.clone(),
         }).grow(1.0).shrink().min_w(0.0))

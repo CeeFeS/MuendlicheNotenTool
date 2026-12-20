@@ -1,11 +1,16 @@
 name: Release
 
 # Jeder Push auf main wird getestet. Steht in Cargo.toml eine Version, zu der es noch kein
-# Release gibt, werden alle Pakete gebaut und als GitHub Release veröffentlicht.
+# vollständiges Release gibt, werden alle Pakete gebaut und als GitHub Release veröffentlicht.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      neu_bauen:
+        description: "Vorhandene Version trotzdem neu bauen und Pakete ersetzen"
+        type: boolean
+        default: false
 
 concurrency:
   group: release-${{ github.ref }}
@@ -14,6 +19,13 @@ concurrency:
 env:
   RUNE_REV: 44176b2006271ffdb7d864279621cfbe3bf22451
   CARGO_TERM_COLOR: always
+  PAKETE: >-
+    muendliche-noten-windows-x86_64-setup.exe
+    muendliche-noten-windows-x86_64.zip
+    muendliche-noten-macos-aarch64.dmg
+    muendliche-noten-macos-x86_64.dmg
+    muendliche-noten-linux-x86_64.AppImage
+    muendliche-noten-linux-x86_64.deb
 
 jobs:
   version:
@@ -22,25 +34,43 @@ jobs:
       version: ${{ steps.v.outputs.version }}
       neu: ${{ steps.v.outputs.neu }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEU_BAUEN: ${{ inputs.neu_bauen }}
         run: |
           V=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          if git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then
-            echo "neu=false" >> "$GITHUB_OUTPUT"
-            echo "Version $V ist schon veröffentlicht, es wird nur getestet."
-          else
+          if [ "$NEU_BAUEN" = "true" ]; then
+            echo "neu=true" >> "$GITHUB_OUTPUT"
+            echo "Version $V wird auf Wunsch neu gebaut."
+            exit 0
+          fi
+          if ! git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then
             echo "neu=true" >> "$GITHUB_OUTPUT"
             echo "Neue Version $V wird gebaut und veröffentlicht."
+            exit 0
+          fi
+          VORHANDEN=$(gh release view "v$V" --json assets -q '.assets[].name' 2>/dev/null || true)
+          FEHLT=""
+          for p in $PAKETE; do
+            printf '%s\n' "$VORHANDEN" | grep -qx "$p" || FEHLT="$FEHLT $p"
+          done
+          if [ -n "$FEHLT" ]; then
+            echo "neu=true" >> "$GITHUB_OUTPUT"
+            echo "Release v$V ist unvollständig, es fehlt:$FEHLT"
+          else
+            echo "neu=false" >> "$GITHUB_OUTPUT"
+            echo "Version $V ist vollständig veröffentlicht, es wird nur getestet."
           fi
 
   tests:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: sudo apt-get update && sudo apt-get install -y libxkbcommon0 libwayland-client0
@@ -56,31 +86,23 @@ jobs:
           - name: Linux
             os: ubuntu-22.04
             formate: tar-gz,deb,appimage
-            ziel: ""
           - name: Windows
             os: windows-latest
             formate: win-setup,win-zip,msix
-            ziel: ""
           - name: macOS (Apple Silicon)
-            os: macos-14
+            os: macos-latest
             formate: dmg
-            ziel: ""
           - name: macOS (Intel)
-            os: macos-14
+            os: macos-26-intel
             formate: dmg
-            ziel: x86_64-apple-darwin
     name: Bauen ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.ziel }}
 
       - uses: Swatinem/rust-cache@v2
-        with:
-          key: ${{ matrix.ziel }}
 
       - name: Rune-CLI
         run: cargo install --locked --git https://github.com/anomalyco/rune --rev ${{ env.RUNE_REV }} rune-cli
@@ -100,14 +122,12 @@ jobs:
       - name: Pakete bauen
         shell: bash
         run: |
-          ZIEL=""
-          if [ -n "${{ matrix.ziel }}" ]; then ZIEL="--target ${{ matrix.ziel }}"; fi
-          rune bundle --format ${{ matrix.formate }} --out-dir dist $ZIEL
+          rune bundle --format ${{ matrix.formate }} --out-dir dist
           # Feste Dateinamen, damit die Download-Links in der Readme immer stimmen.
           for f in dist/*.deb; do [ -e "$f" ] && mv "$f" dist/muendliche-noten-linux-x86_64.deb; done
           ls -la dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pakete-${{ strategy.job-index }}
           path: |
@@ -122,14 +142,14 @@ jobs:
 
   veroeffentlichen:
     needs: [version, bauen]
-    if: ${{ !cancelled() && needs.version.outputs.neu == 'true' }}
+    if: needs.version.outputs.neu == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
@@ -147,11 +167,12 @@ jobs:
           } >> notizen.md
           cat notizen.md
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ needs.version.outputs.version }}
           target_commitish: ${{ github.sha }}
           name: Mündliche Noten ${{ needs.version.outputs.version }}
           body_path: notizen.md
           files: dist/*
+          overwrite_files: true
           fail_on_unmatched_files: true

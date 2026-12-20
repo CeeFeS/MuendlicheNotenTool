@@ -253,7 +253,7 @@ pub fn overlay(s: &App) -> El {
                     ],
                 ),
                 (
-                    "Schülerblatt",
+                    "Bewertungsblatt",
                     &[("Strg+P", "Drucken"), ("Esc", "Zurück zur Übersicht"), ("1–5, A, Entf", "Im Korrekturdialog: neuer Wert")],
                 ),
             ];
@@ -388,7 +388,7 @@ pub fn overlay(s: &App) -> El {
                                 false
                             }),
                     )
-                    .child(widgets::hinweis(&icons::SCHILD, "Der bisherige Wert wird nicht gelöscht. Im Schülerblatt bleibt sichtbar, was wann warum geändert wurde.", t::tinte_weich()))
+                    .child(widgets::hinweis(&icons::SCHILD, "Der bisherige Wert wird nicht gelöscht. Im Bewertungsblatt bleibt sichtbar, was wann warum geändert wurde.", t::tinte_weich()))
                     .child(
                         row().gap(8.0)
                             .justify_end()

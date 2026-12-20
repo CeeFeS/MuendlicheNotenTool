@@ -99,7 +99,7 @@ pub fn ansicht(s: &App) -> El {
     let umrechnung = widgets::kasten()
         .key("umrechnung")
         .child(widgets::abschnitt("Umrechnung in Noten"))
-        .child(text("Die Tabelle gilt für alle Kinder gleich und steht auf jedem Schülerblatt. Tendenzen: oberes Drittel +, unteres Drittel −.").font(t::KLEIN).color(t::tinte_weich()).wrap())
+        .child(text("Die Tabelle gilt für alle Kinder gleich und steht auf jedem Bewertungsblatt. Tendenzen: oberes Drittel +, unteres Drittel −.").font(t::KLEIN).color(t::tinte_weich()).wrap())
         .child(felder)
         .child(vorschau)
         .child(

@@ -1,4 +1,4 @@
-//! Schülerblatt als PDF: Einträge, Rechenweg und Umrechnungstabelle zum Ausdrucken oder Weitergeben.
+//! Bewertungsblatt als PDF: Einträge, Rechenweg und Umrechnungstabelle zum Ausdrucken oder Weitergeben.
 
 use std::fmt::Write as _;
 
@@ -150,7 +150,7 @@ fn umbrechen(s: &str, breite: f32, groesse: f32) -> Vec<String> {
     zeilen
 }
 
-/// Das Schülerblatt eines Kindes in einem Kurs für ein Halbjahr.
+/// Das Bewertungsblatt eines Kindes in einem Kurs für ein Halbjahr.
 pub fn schuelerblatt(daten: &Daten, kurs_id: Id, schueler_id: Id, hj: usize) -> Vec<u8> {
     let e = &daten.einstellungen;
     let zeitraum = e.zeitraum(hj);

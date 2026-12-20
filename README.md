@@ -2,7 +2,7 @@
 
 **Mündliche Mitarbeit schnell, fair und nachvollziehbar festhalten – direkt nach der Stunde, in unter einer Minute pro Klasse.**
 
-Mündliche Noten ist ein kleines Programm für Lehrkräfte. Nach jeder Stunde gehst du mit der Tastatur einmal durch deine Klasse und vergibst pro Kind eine Einschätzung von **−2 (schlecht) bis +2 (gut)**. Daraus berechnet das Programm einen transparenten Notenvorschlag, den du jedem Kind und jeder Mutter erklären kannst.
+Mündliche Noten ist ein kleines Programm für Lehrkräfte. Nach jeder Stunde gehst du mit der Tastatur einmal durch deine Lerngruppe und vergibst allen Schülerinnen und Schülern (SuS) eine Einschätzung von **−2 (schlecht) bis +2 (gut)**. Daraus berechnet das Programm einen transparenten Notenvorschlag, den du SuS und Eltern jederzeit erklären kannst.
 
 - Läuft auf **Windows, Mac und Linux**, ohne Internet, ohne Konto, ohne Server
 - Alle Daten bleiben **verschlüsselt auf deinem Rechner**
@@ -44,7 +44,7 @@ Alle Versionen und Änderungen: [Releases](https://github.com/CeeFeS/MuendlicheN
 
 1. Die `.dmg`-Datei doppelklicken.
 2. Das Symbol **Mündliche Noten** in den Ordner **Programme** ziehen.
-3. Beim ersten Start meldet macOS, dass die App von einem „nicht verifizierten Entwickler“ stammt. Öffne dann **Systemeinstellungen → Datenschutz & Sicherheit**, scrolle nach unten und klicke bei „Mündliche Noten“ auf **Dennoch öffnen**. Das ist nur einmal nötig.
+3. Beim ersten Start meldet macOS, dass die Herkunft der App nicht überprüft werden konnte. Öffne dann **Systemeinstellungen → Datenschutz & Sicherheit**, scrolle nach unten und klicke bei „Mündliche Noten“ auf **Dennoch öffnen**. Das ist nur einmal nötig.
 
 ### Linux
 
@@ -57,7 +57,7 @@ Alle Versionen und Änderungen: [Releases](https://github.com/CeeFeS/MuendlicheN
 
 1. **Passwort festlegen.** Beim ersten Start vergibst du ein Passwort (mindestens 8 Zeichen). Damit werden alle Daten verschlüsselt.
 2. **Wiederherstellungsschlüssel aufbewahren.** Danach zeigt das Programm einmalig einen Schlüssel wie `7K2M-…`. **Drucke ihn aus oder schreibe ihn ab** und lege ihn zu deinen Unterlagen. Ohne Passwort und ohne diesen Schlüssel kommt niemand – auch du nicht – mehr an die Daten.
-3. **Klasse anlegen.** Klassenname eingeben (z. B. `7b`) und die Namensliste einfügen – einfach aus Excel, WebUntis oder der Schulverwaltung kopieren und auf **Aus Zwischenablage einfügen** klicken. Erkannt werden „Nachname, Vorname“ und „Vorname Nachname“, eine Zeile pro Kind. Eine CSV-Datei geht auch.
+3. **Klasse anlegen.** Klassenname eingeben (z. B. `7b`) und die Namensliste einfügen – einfach aus Excel, WebUntis oder der Schulverwaltung kopieren und auf **Aus Zwischenablage einfügen** klicken. Erkannt werden „Nachname, Vorname“ und „Vorname Nachname“, ein Name pro Zeile. Eine CSV-Datei geht auch.
 4. **Fach hinzufügen.** Zum Beispiel `Mathe`. Unterrichtest du die Klasse in mehreren Fächern, legst du einfach mehrere Fächer an – die Namensliste wird geteilt.
 
 Fertig. Ab jetzt reicht nach jeder Stunde der Durchgang unten.
@@ -66,7 +66,7 @@ Fertig. Ab jetzt reicht nach jeder Stunde der Durchgang unten.
 
 ## Nach der Stunde bewerten
 
-Öffne den Kurs (in der linken Leiste oder mit **Strg+1**, **Strg+2** …). Das erste Kind ist markiert.
+Öffne den Kurs (in der linken Leiste oder mit **Strg+1**, **Strg+2** …). Der erste Name ist markiert.
 
 | Taste | Bedeutung |
 | --- | --- |
@@ -77,23 +77,23 @@ Fertig. Ab jetzt reicht nach jeder Stunde der Durchgang unten.
 | **5** | Gut (+2) |
 | **A** | Abwesend – zählt nicht |
 | **Leertaste** | Überspringen – keine Wertung in dieser Stunde |
-| **↑ ↓** | Anderes Kind wählen |
-| **N** | Kurze Notiz zum Kind (z. B. „Referat“) |
-| **Entf** | Eingabe des Kindes löschen |
+| **↑ ↓** | Anderen Namen wählen |
+| **N** | Kurze Notiz (z. B. „Referat“) |
+| **Entf** | Eingabe löschen |
 | **Strg+Z** | Letzte Eingabe rückgängig |
 | **Enter** | Stunde abschließen |
 
-Nach jeder Taste springt die Markierung automatisch zum nächsten Kind. Gespeichert wird sofort, einen Speichern-Knopf gibt es nicht. Mit der Maus geht natürlich alles auch.
+Nach jeder Taste springt die Markierung automatisch zum nächsten Namen. Gespeichert wird sofort, einen Speichern-Knopf gibt es nicht. Mit der Maus geht natürlich alles auch.
 
-Beim **Abschließen** siehst du eine kurze Zusammenfassung: wie viele Kinder bewertet, abwesend oder ohne Wertung sind. Bis dahin kannst du alles frei ändern.
+Beim **Abschließen** siehst du eine kurze Zusammenfassung: wie viele SuS bewertet, abwesend oder ohne Wertung sind. Bis dahin kannst du alles frei ändern.
 
 Weitere Kürzel überall im Programm:
 
 | Taste | Bedeutung |
 | --- | --- |
-| **Strg+K** | Kind oder Kurs suchen |
+| **Strg+K** | Namen oder Kurs suchen |
 | **Strg+B** / **Strg+U** | Bewerten / Übersicht |
-| **Strg+L** | Sofort sperren (z. B. wenn Schüler an den Rechner kommen) |
+| **Strg+L** | Sofort sperren (z. B. wenn SuS an den Rechner kommen) |
 | **?** | Alle Tastenkürzel anzeigen |
 
 Auf dem Mac gilt **⌘** statt **Strg**.
@@ -104,13 +104,13 @@ Auf dem Mac gilt **⌘** statt **Strg**.
 
 ![Übersicht eines Kurses](docs/bilder/uebersicht.png)
 
-Die **Übersicht** zeigt pro Kurs alle Kinder und alle Stunden des Halbjahres als farbiges Raster – rot für schwache, grün für gute Mitarbeit, grau für abwesend. Rechts stehen Anzahl, Punkteschnitt und Notenvorschlag.
+Die **Übersicht** zeigt pro Kurs alle SuS und alle Stunden des Halbjahres als farbiges Raster – rot für schwache, grün für gute Mitarbeit, grau für abwesend. Rechts stehen Anzahl, Punkteschnitt und Notenvorschlag.
 
-Darunter weisen **Fairness-Hinweise** auf Kinder hin, die auffällig selten bewertet wurden oder lange nicht dran waren – damit niemand untergeht.
+Darunter weisen **Fairness-Hinweise** auf SuS hin, die auffällig selten bewertet wurden oder lange nicht dran waren – damit niemand untergeht.
 
 ### So wird die Note berechnet
 
-Die Rechnung ist für alle Kinder gleich und steht auf jedem Schülerblatt:
+Die Rechnung ist für alle SuS gleich und steht auf jedem Bewertungsblatt:
 
 1. Alle Bewertungen des Halbjahres werden zusammengezählt und durch ihre Anzahl geteilt (**Punkteschnitt** zwischen −2 und +2).
 2. **Abwesenheit und Stunden ohne Wertung zählen nicht** – sie werden nicht als 0 gewertet.
@@ -133,19 +133,19 @@ Der Vorschlag ist ein **Vorschlag**: Die Endnote legst du selbst fest – auf Wu
 
 ---
 
-## Wenn ein Kind nachfragt
+## Wenn SuS nachfragen
 
-![Schülerblatt](docs/bilder/schueler.png)
+![Bewertungsblatt](docs/bilder/schueler.png)
 
-Klicke in der Übersicht auf das Kind (oder **Strg+K** und Namen tippen). Das **Schülerblatt** zeigt:
+Klicke in der Übersicht auf den Namen (oder **Strg+K** und Namen tippen). Das **Bewertungsblatt** zeigt:
 
 - jede Stunde mit Datum, Bewertung und Notiz,
 - den Rechenweg in ganzen Sätzen („Summe +21 ÷ 15 Bewertungen = 1,40 …“),
 - die Umrechnungstabelle.
 
-Mit **Drucken** oder **Als PDF speichern** gibst du das Blatt weiter.
+Mit **Drucken** oder **Als PDF speichern** gibst du das Blatt weiter, etwa an SuS oder Eltern.
 
-**Korrekturen sind sichtbar.** Nach Stundenende wird keine Bewertung still überschrieben. Willst du etwas ändern (z. B. Kinder verwechselt), klickst du auf **Korrigieren**, wählst den neuen Wert und gibst einen Grund an. Der alte Wert, das Datum und der Grund bleiben im Schülerblatt stehen. So ist jederzeit nachvollziehbar, was wann warum geändert wurde.
+**Korrekturen sind sichtbar.** Nach Stundenende wird keine Bewertung still überschrieben. Willst du etwas ändern (z. B. bei einer Verwechslung), klickst du auf **Korrigieren**, wählst den neuen Wert und gibst einen Grund an. Der alte Wert, das Datum und der Grund bleiben im Bewertungsblatt stehen. So ist jederzeit nachvollziehbar, was wann warum geändert wurde.
 
 ---
 
@@ -159,7 +159,7 @@ Mit **Drucken** oder **Als PDF speichern** gibst du das Blatt weiter.
 
 Wo die Datei liegt, steht unter **Einstellungen → Sicherheit und Sicherung**.
 
-Bitte kläre mit deiner Schulleitung bzw. den Vorgaben deines Bundeslandes, ob die Verarbeitung von Schülerdaten auf deinem Gerät genehmigt werden muss. Die Verschlüsselung erfüllt die übliche Anforderung, personenbezogene Daten auf privaten Geräten verschlüsselt zu speichern.
+Bitte kläre mit deiner Schulleitung bzw. den Vorgaben deines Bundeslandes, ob die Verarbeitung personenbezogener Daten von SuS auf deinem Gerät genehmigt werden muss. Die Verschlüsselung erfüllt die übliche Anforderung, personenbezogene Daten auf privaten Geräten verschlüsselt zu speichern.
 
 ---
 
@@ -175,7 +175,7 @@ Bitte kläre mit deiner Schulleitung bzw. den Vorgaben deines Bundeslandes, ob d
 
 Das Programm sucht nach dem Entsperren selbstständig nach einer neuen Version (höchstens alle sechs Stunden) und lädt sie im Hintergrund herunter. Ist sie bereit, erscheint oben ein gelber Balken:
 
-- **Windows:** **Jetzt installieren** klicken – das Programm schließt sich, der Installer startet. Deine Daten bleiben erhalten.
+- **Windows:** **Jetzt installieren** klicken – das Programm schließt sich, das Installationsprogramm startet. Deine Daten bleiben erhalten.
 - **Mac:** **Jetzt installieren** klicken und im geöffneten Fenster „Mündliche Noten“ erneut in **Programme** ziehen (ersetzen).
 - **Linux (AppImage):** Das Update wird automatisch eingespielt, **Jetzt neu starten** genügt.
 
@@ -189,13 +189,13 @@ Unter **Einstellungen → Updates** kannst du jederzeit **Nach Updates suchen** 
 Auf dem Sperrbildschirm auf **Passwort vergessen?** klicken und den Wiederherstellungsschlüssel eingeben. Danach vergibst du ein neues Passwort.
 
 **Was ist der Unterschied zwischen „Abwesend“ und „Überspringen“?**
-Beides zählt nicht in die Note. „Abwesend“ wird zusätzlich vermerkt (grau im Raster), „Überspringen“ bedeutet nur, dass du dieses Kind in dieser Stunde nicht eingeschätzt hast.
+Beides zählt nicht in die Note. „Abwesend“ wird zusätzlich vermerkt (grau im Raster), „Überspringen“ bedeutet nur, dass du in dieser Stunde keine Einschätzung abgegeben hast.
 
-**Ist es nicht unfair, dass immer dieselben Kinder am Ende der Liste stehen?**
-Deshalb beginnt der Durchgang jede Stunde an einer anderen Stelle der Klasse (abschaltbar in den Einstellungen). Die Fairness-Hinweise in der Übersicht zeigen außerdem, wer zu selten bewertet wurde.
+**Stehen nicht immer dieselben SuS am Ende der Liste?**
+Nein: Der Durchgang beginnt jede Stunde an einer anderen Stelle der Klasse (abschaltbar in den Einstellungen). Die Fairness-Hinweise in der Übersicht zeigen außerdem, wer zu selten bewertet wurde.
 
-**Ein Kind hat die Klasse verlassen.**
-Unter **Klassen & Kurse** bei dem Kind auf **ausgetreten** klicken. Es verschwindet aus dem Durchgang, seine Bewertungen bleiben erhalten.
+**Jemand hat die Klasse verlassen.**
+Unter **Klassen & Kurse** beim Namen auf **ausgetreten** klicken. Der Name verschwindet aus dem Durchgang, die bisherigen Bewertungen bleiben erhalten.
 
 **Mac: „Die App ist beschädigt und kann nicht geöffnet werden“.**
 Das ist die macOS-Meldung für nicht signierte Programme aus dem Internet. Öffne das Programm **Terminal** und gib ein:
@@ -209,7 +209,7 @@ Gern als [Issue auf GitHub](https://github.com/CeeFeS/MuendlicheNotenTool/issues
 
 ---
 
-## Für Entwicklerinnen und Entwickler
+## Mitentwickeln
 
 Geschrieben in Rust mit dem UI-Framework [Rune](https://github.com/anomalyco/rune).
 
@@ -227,7 +227,7 @@ target/debug/muendliche-noten --list-scenes
 target/debug/muendliche-noten --scene uebersicht --snap uebersicht.png --settle --size 1280x820
 ```
 
-**Neue Version veröffentlichen:** In `Cargo.toml` die `version` erhöhen, oben in `CHANGELOG.md` einen Abschnitt `## <Version>` ergänzen, committen und auf `main` pushen. Der Workflow [`release.yml`](.github/workflows/release.yml) testet, baut alle Pakete (Windows, macOS Apple Silicon und Intel, Linux) und veröffentlicht sie als GitHub Release. Installierte Programme finden das Update danach von selbst.
+**Neue Version veröffentlichen:** In `Cargo.toml` die `version` erhöhen, oben in `CHANGELOG.md` einen Abschnitt `## <Version>` ergänzen, committen und auf `main` pushen. Der Workflow [`release.yml`](.github/workflows/release.yml) testet, baut alle Pakete (Windows, macOS Apple Silicon und Intel, Linux) und veröffentlicht sie als GitHub Release – aber nur, wenn alle Plattformen erfolgreich gebaut wurden. Fehlen in einem vorhandenen Release Pakete, ergänzt der nächste Lauf sie automatisch. Installierte Programme finden das Update danach von selbst.
 
 Aufbau des Quellcodes:
 
@@ -238,7 +238,7 @@ Aufbau des Quellcodes:
 | `src/store.rs` | Verschlüsselung, Speichern, Backups |
 | `src/app.rs` | Zustand und alle Aktionen |
 | `src/update.rs` | Update-Suche und Download |
-| `src/report.rs` | Schülerblatt als PDF |
+| `src/report.rs` | Bewertungsblatt als PDF |
 | `src/ui/` | Oberfläche |
 
 Lizenz: [Apache 2.0](LICENSE). Schriften: Archivo und Caveat unter der SIL Open Font License (`assets/fonts/`).

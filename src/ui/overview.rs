@@ -105,7 +105,7 @@ pub fn ansicht(s: &App) -> El {
                 .child(el().size(13.0, 11.0).border(1.5, t::tinte()).fill(t::zelle()))
                 .child(text("Korrigiert").font(t::KLEIN).color(t::tinte_weich())),
         )
-        .child(text("Zeile antippen öffnet das Schülerblatt.").font(t::KLEIN).color(t::tinte_leise()));
+        .child(text("Zeile antippen öffnet das Bewertungsblatt.").font(t::KLEIN).color(t::tinte_leise()));
 
     col().gap(22.0)
         .child(kopf)
@@ -164,7 +164,7 @@ fn raster(s: &App, index: &model::Index<'_>, stunden: &[&model::Stunde], auswert
             .items_center()
             .cursor(Cursor::Pointer)
             .role("button")
-            .label(format!("Schülerblatt {}", k.name()))
+            .label(format!("Bewertungsblatt {}", k.name()))
             .hover(t::hover())
             .on_press(move |s: &mut App, tx: &mut Tx| {
                 s.ui.screen = Screen::Schueler(id);

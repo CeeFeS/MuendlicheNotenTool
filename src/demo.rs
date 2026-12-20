@@ -207,7 +207,7 @@ pub static SZENEN: &[Szene] = &[
         s.einstellungen_laden();
         let release = crate::update::Release {
             version: "0.2.0".into(),
-            notizen: "- Schnellere Übersicht\n- Neue Tastenkürzel im Schülerblatt".into(),
+            notizen: "- Schnellere Übersicht\n- Neue Tastenkürzel im Bewertungsblatt".into(),
             seite: crate::update::release_seite(),
             paket: Some(crate::update::Paket { name: "muendliche-noten-linux-x86_64.AppImage".into(), url: String::new(), groesse: 22_000_000 }),
         };
