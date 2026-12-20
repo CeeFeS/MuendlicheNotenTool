@@ -148,15 +148,18 @@ fn dialog(schluessel: &str, breite: f32, inhalt: El) -> El {
         .w_full()
         .h_full()
         .center()
+        .padding(t::S6)
         .fill(t::tinte().alpha(0.28))
         .child(
             col().key(schluessel.to_string())
                 .w(breite)
+                .max_w_full()
                 .max_h_full()
-                .padding(24.0)
-                .gap(14.0)
+                .min_h(0.0)
+                .padding(t::S5)
+                .gap(t::S3)
                 .fill(t::papier())
-                .border(1.5, t::tinte())
+                .border(t::RAHMEN, t::tinte())
                 .border_layout()
                 .shadow(10.0, 30.0, t::tinte().alpha(0.18))
                 .modal(true, |s: &mut App| {
@@ -170,7 +173,7 @@ fn dialog(schluessel: &str, breite: f32, inhalt: El) -> El {
 
 fn titel(hand: &str, rest: &str) -> El {
     row().items_end()
-        .gap(8.0)
+        .gap(t::S2)
         .child(text(rest.to_string()).font(t::ABSCHNITT.lh(26.0)).color(t::tinte()))
         .child(text(hand.to_string()).font(t::HAND_KLEIN.lh(26.0)).color(t::tinte()))
 }
@@ -181,7 +184,7 @@ pub fn overlay(s: &App) -> El {
         Overlay::Keins => el(),
         Overlay::Suche => {
             let treffer = suchtreffer(s);
-            let mut liste = col().gap(2.0);
+            let mut liste = col().gap(t::S1);
             for (i, (tr, name, unter)) in treffer.iter().enumerate() {
                 let tr = tr.clone();
                 let symbol = if matches!(tr, Treffer::Kurs(_)) { &icons::BEWERTEN } else { &icons::PERSON };
@@ -189,9 +192,9 @@ pub fn overlay(s: &App) -> El {
                     row().key(format!("treffer-{i}"))
                         .h(38.0)
                         .px(10.0)
-                        .gap(10.0)
+                        .gap(t::S3)
                         .items_center()
-                        .radius(5.0)
+                        .radius(t::R)
                         .cursor(Cursor::Pointer)
                         .fill(if i == s.ui.suche_auswahl { t::auswahl() } else { t::papier() })
                         .border(if i == s.ui.suche_auswahl { 1.2 } else { 0.0 }, t::tinte())
@@ -208,12 +211,12 @@ pub fn overlay(s: &App) -> El {
             dialog(
                 "suche-dialog",
                 520.0,
-                col().gap(12.0)
+                col().gap(t::S3)
                     .child(titel("finden", "Schnell"))
                     .child(widgets::feld("suche", None, &s.f.suche, |s| &mut s.f.suche, "Name eines Kindes oder Kurs …"))
                     .child(liste.scroll(rune::ScrollSpec { stick_bottom: false }).max_h(360.0))
                     .child(
-                        row().gap(6.0)
+                        row().gap(t::S2)
                             .items_center()
                             .child(taste("↑"))
                             .child(taste("↓"))
@@ -257,15 +260,16 @@ pub fn overlay(s: &App) -> El {
                     &[("Strg+P", "Drucken"), ("Esc", "Zurück zur Übersicht"), ("1–5, A, Entf", "Im Korrekturdialog: neuer Wert")],
                 ),
             ];
-            let mut c = col().gap(16.0).child(titel("kürzel", "Tasten"));
+            let mut kopf = col().gap(t::S2).child(titel("kürzel", "Tasten"));
             if cfg!(target_os = "macos") {
-                c = c.child(text("Auf dem Mac steht ⌘ für Strg.").font(t::KLEIN).color(t::tinte_weich()));
+                kopf = kopf.child(text("Auf dem Mac steht ⌘ für Strg.").font(t::KLEIN).color(t::tinte_weich()));
             }
+            let mut c = col().gap(t::S4).pr(t::S2);
             for (name, eintraege) in gruppen {
-                let mut g = col().gap(6.0).child(text(name).font(t::KLEIN_FETT).color(t::tinte_weich()));
+                let mut g = col().gap(t::S2).child(text(name).font(t::KLEIN_FETT).color(t::tinte_weich()));
                 for (k, was) in eintraege {
                     g = g.child(
-                        row().gap(12.0)
+                        row().gap(t::S3)
                             .items_center()
                             .child(row().w(130.0).child(taste(k)))
                             .child(text(was.to_string()).font(t::TEXT).color(t::tinte()).wrap().shrink()),
@@ -273,15 +277,24 @@ pub fn overlay(s: &App) -> El {
                 }
                 c = c.child(g);
             }
-            c = c.child(knopf("hilfe-zu", "Schließen", None, Art::Normal, Some("Esc")).self_end().on_press(|s: &mut App, _: &mut Tx| {
+            let zu = knopf("hilfe-zu", "Schließen", None, Art::Normal, Some("Esc")).self_end().on_press(|s: &mut App, _: &mut Tx| {
                 s.ui.overlay = Overlay::Keins;
-            }));
-            dialog("hilfe-dialog", 560.0, c.scroll(rune::ScrollSpec { stick_bottom: false }).min_h(0.0))
+            });
+            dialog(
+                "hilfe-dialog",
+                560.0,
+                col().gap(t::S4)
+                    .shrink()
+                    .min_h(0.0)
+                    .child(kopf)
+                    .child(c.scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(t::S4).shrink().min_h(0.0))
+                    .child(zu),
+            )
         }
         Overlay::Abschluss => {
             let (bewertet, abwesend, offen) = s.durchgang();
             let mut c = col()
-                .gap(12.0)
+                .gap(t::S3)
                 .child(titel("abschließen", "Stunde"))
                 .child(
                     widgets::kennzahlen(
@@ -309,7 +322,7 @@ pub fn overlay(s: &App) -> El {
             }
             c = c.child(text("Danach sind Änderungen nur noch als protokollierte Korrektur möglich.").font(t::KLEIN).color(t::tinte_weich()).wrap());
             c = c.child(
-                row().gap(8.0)
+                row().gap(t::S2)
                     .justify_end()
                     .child(knopf("abschluss-weiter", "Weiter bewerten", None, Art::Normal, Some("Esc")).on_press(|s: &mut App, _: &mut Tx| {
                         s.ui.overlay = Overlay::Keins;
@@ -332,7 +345,7 @@ pub fn overlay(s: &App) -> El {
                 .label("Neuer Wert: Tasten 1 bis 5, A oder Entf")
                 .focusable(true)
                 .autofocus()
-                .gap(6.0)
+                .gap(t::S2)
                 .flex_wrap();
             let mut optionen: Vec<(Wert, String, String)> =
                 STUFEN.iter().enumerate().map(|(i, (p, n))| (Wert::Punkte(*p), format!("{} {}", n, model::punkte_text(*p)), (i + 1).to_string())).collect();
@@ -352,11 +365,11 @@ pub fn overlay(s: &App) -> El {
                         .role("radio")
                         .checked(gewaehlt)
                         .label(label.clone())
-                        .h(34.0)
+                        .h(t::H)
                         .px(10.0)
-                        .gap(7.0)
+                        .gap(t::S2)
                         .items_center()
-                        .radius(6.0)
+                        .radius(t::R)
                         .cursor(Cursor::Pointer)
                         .fill(fill)
                         .border(if gewaehlt { 2.0 } else { 1.0 }, if gewaehlt { t::tinte() } else { t::tinte().alpha(0.2) })
@@ -373,7 +386,7 @@ pub fn overlay(s: &App) -> El {
             dialog(
                 "korrektur-dialog",
                 600.0,
-                col().gap(12.0)
+                col().gap(t::S3)
                     .child(titel(art, "Bewertung"))
                     .child(text(format!("{} · Stunde vom {datum} · bisher: {bisher}", d.schueler_name(schueler))).font(t::TEXT).color(t::tinte()).wrap())
                     .child(text("Neuer Wert").font(t::KLEIN_FETT).color(t::tinte_weich()))
@@ -390,7 +403,7 @@ pub fn overlay(s: &App) -> El {
                     )
                     .child(widgets::hinweis(&icons::SCHILD, "Der bisherige Wert wird nicht gelöscht. Im Bewertungsblatt bleibt sichtbar, was wann warum geändert wurde.", t::tinte_weich()))
                     .child(
-                        row().gap(8.0)
+                        row().gap(t::S2)
                             .justify_end()
                             .child(knopf("korr-abbrechen", "Abbrechen", None, Art::Normal, Some("Esc")).on_press(|s: &mut App, _: &mut Tx| {
                                 s.ui.overlay = Overlay::Keins;
@@ -408,7 +421,7 @@ pub fn overlay(s: &App) -> El {
             dialog(
                 "endnote-dialog",
                 480.0,
-                col().gap(12.0)
+                col().gap(t::S3)
                     .child(titel("festlegen", "Endnote"))
                     .child(
                         text(format!(
@@ -433,7 +446,7 @@ pub fn overlay(s: &App) -> El {
                             }),
                     )
                     .child(
-                        row().gap(8.0)
+                        row().gap(t::S2)
                             .justify_end()
                             .child(knopf("endnote-abbrechen", "Abbrechen", None, Art::Normal, Some("Esc")).on_press(|s: &mut App, _: &mut Tx| {
                                 s.ui.overlay = Overlay::Keins;
@@ -447,7 +460,7 @@ pub fn overlay(s: &App) -> El {
             dialog(
                 "loeschen-dialog",
                 500.0,
-                col().gap(12.0)
+                col().gap(t::S3)
                     .child(titel("löschen", "Endgültig"))
                     .child(
                         widgets::hinweis(
@@ -458,7 +471,7 @@ pub fn overlay(s: &App) -> El {
                     )
                     .child(widgets::feld("bestaetigung", Some(&format!("Zur Bestätigung \"{name}\" eingeben")), &s.f.bestaetigung, |s| &mut s.f.bestaetigung, &name))
                     .child(
-                        row().gap(8.0)
+                        row().gap(t::S2)
                             .justify_end()
                             .child(knopf("loeschen-abbrechen", "Abbrechen", None, Art::Normal, Some("Esc")).on_press(|s: &mut App, _: &mut Tx| {
                                 s.ui.overlay = Overlay::Keins;
@@ -473,7 +486,7 @@ pub fn overlay(s: &App) -> El {
             dialog(
                 "schueler-loeschen-dialog",
                 500.0,
-                col().gap(12.0)
+                col().gap(t::S3)
                     .child(titel("löschen", "Endgültig"))
                     .child(widgets::hinweis(
                         &icons::WARNUNG,
@@ -481,7 +494,7 @@ pub fn overlay(s: &App) -> El {
                         t::rot(),
                     ))
                     .child(
-                        row().gap(8.0)
+                        row().gap(t::S2)
                             .justify_end()
                             .child(knopf("sl-abbrechen", "Abbrechen", None, Art::Normal, Some("Esc")).autofocus().on_press(|s: &mut App, _: &mut Tx| {
                                 s.ui.overlay = Overlay::Keins;
@@ -497,11 +510,11 @@ pub fn overlay(s: &App) -> El {
             dialog(
                 "kurs-loeschen-dialog",
                 480.0,
-                col().gap(12.0)
+                col().gap(t::S3)
                     .child(titel("löschen", "Kurs"))
                     .child(widgets::hinweis(&icons::WARNUNG, &format!("{name} mit {n} Stunden und allen Bewertungen löschen? Die Klasse und ihre Kinder bleiben erhalten."), t::rot()))
                     .child(
-                        row().gap(8.0)
+                        row().gap(t::S2)
                             .justify_end()
                             .child(knopf("kl-abbrechen", "Abbrechen", None, Art::Normal, Some("Esc")).autofocus().on_press(|s: &mut App, _: &mut Tx| {
                                 s.ui.overlay = Overlay::Keins;
@@ -515,7 +528,7 @@ pub fn overlay(s: &App) -> El {
             dialog(
                 "import-dialog",
                 500.0,
-                col().gap(12.0)
+                col().gap(t::S3)
                     .child(titel("einspielen", "Sicherung"))
                     .child(widgets::hinweis(
                         &icons::WARNUNG,
@@ -523,7 +536,7 @@ pub fn overlay(s: &App) -> El {
                         t::tinte(),
                     ))
                     .child(
-                        row().gap(8.0)
+                        row().gap(t::S2)
                             .justify_end()
                             .child(knopf("imp-abbrechen", "Abbrechen", None, Art::Normal, Some("Esc")).autofocus().on_press(|s: &mut App, _: &mut Tx| {
                                 s.ui.overlay = Overlay::Keins;
@@ -535,7 +548,7 @@ pub fn overlay(s: &App) -> El {
         Overlay::NeuesPasswort => dialog(
             "neues-passwort-dialog",
             480.0,
-            col().gap(12.0)
+            col().gap(t::S3)
                 .child(titel("vergeben", "Neues Passwort"))
                 .child(text("Du hast mit dem Wiederherstellungsschlüssel entsperrt. Bitte jetzt ein neues Passwort festlegen.").font(t::TEXT).color(t::tinte()).wrap())
                 .child(widgets::feld("pw-neu", Some("Neues Passwort (mind. 8 Zeichen)"), &s.f.passwort, |s| &mut s.f.passwort, "Passwort"))

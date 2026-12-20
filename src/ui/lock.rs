@@ -16,13 +16,13 @@ fn rahmen(inhalt: El) -> El {
             col().key("sperre-karte")
                 .w(440.0)
                 .padding(32.0)
-                .gap(16.0)
+                .gap(t::S4)
                 .fill(t::papier())
-                .border(1.5, t::tinte())
+                .border(t::RAHMEN, t::tinte())
                 .border_layout()
                 .child(
                     row().items_end()
-                        .gap(8.0)
+                        .gap(t::S2)
                         .child(text("Mündliche").font(t::TITEL.lh(40.0)).color(t::tinte()))
                         .child(text("Noten").font(t::TITEL_HAND.lh(40.0)).color(t::tinte())),
                 )
@@ -42,7 +42,7 @@ fn bei_enter(f: fn(&mut App, &mut Tx)) -> impl Fn(&mut App, &KeyEvent, &mut Tx) 
 
 pub fn einrichten(s: &App) -> El {
     let mut c = col()
-        .gap(12.0)
+        .gap(t::S3)
         .child(widgets::hinweis(
             &icons::SCHILD,
             "Alle Namen und Bewertungen bleiben auf diesem Rechner und werden mit deinem Passwort verschlüsselt. Es gibt keinen Server und kein Konto.",
@@ -60,7 +60,7 @@ pub fn schluessel(_s: &App, schluessel: &str) -> El {
     let k = schluessel.to_string();
     let k_druck = k.clone();
     let c = col()
-        .gap(14.0)
+        .gap(t::S3)
         .child(text("Dein Wiederherstellungsschlüssel").font(t::ABSCHNITT).color(t::tinte()))
         .child(
             text("Wenn du dein Passwort vergisst, kommst du nur mit diesem Schlüssel wieder an deine Daten. Er wird nur jetzt angezeigt. Drucke ihn aus oder schreibe ihn auf und bewahre ihn getrennt vom Rechner auf.")
@@ -73,11 +73,11 @@ pub fn schluessel(_s: &App, schluessel: &str) -> El {
                 .w_full()
                 .padding(14.0)
                 .fill(t::gelb_weich())
-                .border(1.2, t::tinte())
+                .border(t::RAHMEN, t::tinte())
                 .child(text(k.clone()).font(t::ZAHL_KLEIN.lh(22.0)).color(t::tinte()).wrap().selectable(true)),
         )
         .child(
-            row().gap(8.0)
+            row().gap(t::S2)
                 .flex_wrap()
                 .child(knopf("schluessel-drucken", "Drucken", Some(&icons::DRUCKER), Art::Normal, None).on_press(move |s: &mut App, tx: &mut Tx| {
                     let pdf = crate::report::schluesselblatt(&k_druck);
@@ -101,7 +101,7 @@ pub fn schluessel(_s: &App, schluessel: &str) -> El {
 }
 
 pub fn gesperrt(s: &App) -> El {
-    let mut c = col().gap(12.0);
+    let mut c = col().gap(t::S3);
     if s.ui.wiederherstellen {
         c = c
             .child(text("Mit dem Wiederherstellungsschlüssel entsperren. Danach vergibst du ein neues Passwort.").font(t::TEXT).color(t::tinte()).wrap())
@@ -137,7 +137,7 @@ pub fn gesperrt(s: &App) -> El {
             .child(knopf("entsperren", label, Some(&icons::SCHLOSS), Art::Primaer, Some("Enter")).on_press(|s: &mut App, tx: &mut Tx| s.entsperren(tx))),
     );
     c = c.child(
-        row().gap(6.0)
+        row().gap(t::S2)
             .items_center()
             .mt(6.0)
             .child(icon(&icons::SCHILD, 13.0).color(t::tinte_leise()))

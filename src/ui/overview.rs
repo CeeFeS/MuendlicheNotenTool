@@ -17,7 +17,7 @@ const NAME_B: f32 = 170.0;
 
 pub fn halbjahr_schalter(s: &App) -> El {
     let Some(d) = s.daten() else { return el() };
-    let mut r = row().key("hj-schalter").gap(0.0).border(1.2, t::tinte()).border_layout().radius(6.0).clip_rounded(6.0);
+    let mut r = row().key("hj-schalter").gap(0.0).border(t::RAHMEN, t::tinte()).border_layout().radius(t::R).clip_rounded(t::R);
     for (i, h) in d.einstellungen.halbjahre.iter().enumerate() {
         let aktiv = s.ui.hj == i;
         r = r.child(
@@ -25,7 +25,7 @@ pub fn halbjahr_schalter(s: &App) -> El {
                 .role("tab")
                 .checked(aktiv)
                 .focusable(true)
-                .h(30.0)
+                .h(t::H_KLEIN)
                 .px(12.0)
                 .center()
                 .cursor(Cursor::Pointer)
@@ -81,15 +81,15 @@ pub fn ansicht(s: &App) -> El {
         vec![
             Kennzahl::neu("Stunden", stunden.len().to_string(), format!("{} bis {}", model::datum_kurz(start), model::datum_kurz(ende))),
             Kennzahl::neu("Bewertungen", gesamt.to_string(), format!("bei {} Kindern", kinder.len())),
-            Kennzahl::neu("Ø pro Kind", format!("{:.1}", if kinder.is_empty() { 0.0 } else { gesamt as f32 / kinder.len() as f32 }).replace('.', ","), format!("Median {:.0}", fair.median)),
-            Kennzahl::neu("Lange nicht bewertet", lange_her.to_string(), "14 Tage oder länger"),
+            Kennzahl::neu("Ø pro Person", format!("{:.1}", if kinder.is_empty() { 0.0 } else { gesamt as f32 / kinder.len() as f32 }).replace('.', ","), format!("Median {:.0}", fair.median)),
+            Kennzahl::neu("Lange nicht dran", lange_her.to_string(), "14 Tage oder länger"),
             Kennzahl::neu("Halbjahr", format!("{:.0} %", vergangen * 100.0), "").betont(Some(vergangen)),
         ],
     );
 
     let raster = raster(s, &index, &stunden, &auswertungen);
     let legende = row()
-        .gap(14.0)
+        .gap(t::S3)
         .flex_wrap()
         .items_center()
         .child(legende_punkt(t::stufe(-2), "−2"))
@@ -100,20 +100,20 @@ pub fn ansicht(s: &App) -> El {
         .child(legende_punkt(t::grau(), "Abwesend"))
         .child(legende_punkt(t::zelle(), "Ohne Wertung"))
         .child(
-            row().gap(5.0)
+            row().gap(t::S1)
                 .items_center()
-                .child(el().size(13.0, 11.0).border(1.5, t::tinte()).fill(t::zelle()))
+                .child(el().size(13.0, 11.0).border(t::RAHMEN, t::tinte()).fill(t::zelle()))
                 .child(text("Korrigiert").font(t::KLEIN).color(t::tinte_weich())),
         )
         .child(text("Zeile antippen öffnet das Bewertungsblatt.").font(t::KLEIN).color(t::tinte_leise()));
 
-    col().gap(22.0)
+    col().gap(t::S5)
         .child(kopf)
         .child(zahlen)
-        .child(col().gap(10.0).child(raster).child(legende))
+        .child(col().gap(t::S3).child(raster).child(legende))
         .child(
             row().w_full()
-                .gap(22.0)
+                .gap(t::S5)
                 .items_start()
                 .child(fairness_kasten(s, &fair).grow(1.0).shrink().min_w(0.0))
                 .child(letzte_eintraege(s, kurs_id, zeitraum).grow(1.0).shrink().min_w(0.0)),
@@ -121,7 +121,7 @@ pub fn ansicht(s: &App) -> El {
 }
 
 fn legende_punkt(farbe: rune::Color, label: &str) -> El {
-    row().gap(5.0)
+    row().gap(t::S1)
         .items_center()
         .child(el().size(13.0, 11.0).fill(farbe).border(1.0, t::zelle_rand()))
         .child(text(label.to_string()).font(t::KLEIN).color(t::tinte_weich()))
@@ -133,7 +133,7 @@ fn raster(s: &App, index: &model::Index<'_>, stunden: &[&model::Stunde], auswert
     let kinder = s.kinder();
     let heute = heute();
 
-    let mut kopfzeile = row().h(30.0).items_end().gap(2.0).child(el().w(NAME_B));
+    let mut kopfzeile = row().h(30.0).items_end().gap(t::S1).child(el().w(NAME_B));
     let mut letzter_monat = 0;
     for st in stunden {
         let monat = st.datum.month();
@@ -153,14 +153,14 @@ fn raster(s: &App, index: &model::Index<'_>, stunden: &[&model::Stunde], auswert
         .child(text("Ø").font(t::KLEIN_FETT).color(t::tinte_weich()).w(48.0))
         .child(text("Vorschlag").font(t::KLEIN_FETT).color(t::tinte_weich()).w(70.0));
 
-    let mut zeilen = col().gap(3.0).child(kopfzeile);
+    let mut zeilen = col().gap(t::S1).child(kopfzeile);
     for (i, k) in kinder.iter().enumerate() {
         let id = k.id;
         let a = &auswertungen[i];
         let mut r = row()
             .key(format!("zeile-{id}"))
             .h(ZELLE_H + 2.0)
-            .gap(2.0)
+            .gap(t::S1)
             .items_center()
             .cursor(Cursor::Pointer)
             .role("button")
@@ -181,7 +181,7 @@ fn raster(s: &App, index: &model::Index<'_>, stunden: &[&model::Stunde], auswert
             };
             let mut zelle = el().size(ZELLE_B, ZELLE_H).fill(fill);
             zelle = if korrigiert {
-                zelle.border(1.5, t::tinte())
+                zelle.border(t::RAHMEN, t::tinte())
             } else if st.datum == heute {
                 zelle.border(1.5, t::fortschritt())
             } else {
@@ -247,13 +247,13 @@ fn fairness_kasten(s: &App, f: &grading::Fairness) -> El {
         c = c.child(widgets::hinweis(&icons::HAKEN, "Alle Kinder werden ähnlich oft bewertet.", t::gruen()));
     }
     if f.gesamt > 0 {
-        let mut balken = row().gap(6.0).items_end().h(70.0);
+        let mut balken = row().gap(t::S2).items_end().h(70.0);
         let max = f.verteilung.iter().copied().max().unwrap_or(1).max(1) as f32;
         for (i, n) in f.verteilung.iter().enumerate() {
             let p = i as i8 - 2;
             balken = balken.child(
                 col().items_center()
-                    .gap(3.0)
+                    .gap(t::S1)
                     .child(text(n.to_string()).font(t::WINZIG).color(t::tinte_weich()))
                     .child(el().w(34.0).h(4.0 + 44.0 * (*n as f32 / max)).fill(t::stufe(p)).border(1.0, t::tinte().alpha(0.2)))
                     .child(text(model::punkte_text(p)).font(t::KLEIN_FETT).color(t::tinte())),
@@ -291,7 +291,7 @@ fn letzte_eintraege(s: &App, kurs_id: u64, zeitraum: (chrono::NaiveDate, chrono:
             row().key(format!("eintrag-{}", e.id))
                 .w_full()
                 .min_h(38.0)
-                .gap(12.0)
+                .gap(t::S3)
                 .items_center()
                 .border_sides([0.0, 0.0, 1.0, 0.0], t::linie())
                 .cursor(Cursor::Pointer)
@@ -311,7 +311,7 @@ fn letzte_eintraege(s: &App, kurs_id: u64, zeitraum: (chrono::NaiveDate, chrono:
     if n == 0 {
         liste = liste.child(text("Noch keine Einträge.").font(t::TEXT).color(t::tinte_weich()));
     }
-    col().key("letzte").gap(10.0).child(widgets::abschnitt("Letzte Einträge")).child(liste).child(
+    col().key("letzte").gap(t::S3).child(widgets::abschnitt("Letzte Einträge")).child(liste).child(
         knopf("zum-bewerten", "Weiter bewerten", Some(&icons::BEWERTEN), Art::Normal, Some("Strg+B")).self_start().mt(6.0).on_press(|s: &mut App, tx: &mut Tx| {
             s.ui.screen = Screen::Bewerten;
             s.cursor_auf_start();

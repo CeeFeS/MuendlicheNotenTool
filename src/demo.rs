@@ -172,6 +172,13 @@ pub static SZENEN: &[Szene] = &[
         *s = mit(Screen::Klassen);
         s.ui.klasse = s.daten().and_then(|d| d.klassen.first().map(|k| k.id));
     }),
+    ("neue-klasse", |s| {
+        *s = mit(Screen::Klassen);
+        s.ui.neue_klasse = true;
+        crate::app::setzen(&mut s.f.klassenname, "8c");
+        let namen: Vec<String> = (1..=40).map(|i| format!("Nachname {i}, Vorname {i}")).collect();
+        crate::app::setzen(&mut s.f.namen, &namen.join("\n"));
+    }),
     ("einstellungen", |s| {
         *s = mit(Screen::Einstellungen);
         s.einstellungen_laden();

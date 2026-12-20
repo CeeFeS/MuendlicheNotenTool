@@ -12,6 +12,25 @@ pub static FONTS: &[&[u8]] = &[
     include_bytes!("../../assets/fonts/Caveat.ttf"),
 ];
 
+/// Abstände: ein Raster aus Vielfachen von 4.
+pub const S1: f32 = 4.0;
+pub const S2: f32 = 8.0;
+pub const S3: f32 = 12.0;
+pub const S4: f32 = 16.0;
+pub const S5: f32 = 24.0;
+pub const S6: f32 = 32.0;
+
+/// Radien: Karten und Kästen bleiben eckig wie in der Vorlage, Bedienelemente leicht gerundet.
+pub const R_KLEIN: f32 = 3.0;
+pub const R: f32 = 5.0;
+
+/// Höhen von Bedienelementen.
+pub const H: f32 = 36.0;
+pub const H_KLEIN: f32 = 30.0;
+
+/// Linienstärken: Rahmen von Karten und Bedienelementen, Trennlinien.
+pub const RAHMEN: f32 = 1.2;
+
 pub fn c(hex: u32) -> Color {
     Color::srgb(hex)
 }

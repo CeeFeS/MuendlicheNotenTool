@@ -42,9 +42,9 @@ pub fn view(s: &App, _cx: &mut Cx<App>) -> El {
                     row().key("toast")
                         .px(16.0)
                         .h(38.0)
-                        .gap(8.0)
+                        .gap(t::S2)
                         .items_center()
-                        .radius(19.0)
+                        .radius(t::R)
                         .fill(if toast.fehler { t::rot() } else { t::tinte() })
                         .child(icon(if toast.fehler { &icons::WARNUNG } else { &icons::HAKEN }, 15.0).color(t::papier()))
                         .child(text(toast.text.clone()).font(t::TEXT_FETT).color(t::papier())),
@@ -82,7 +82,7 @@ fn haupt(s: &App) -> El {
                         .grow(1.0)
                         .min_h(0.0)
                         .scroll(ScrollSpec { stick_bottom: false })
-                        .child(col().w_full().max_w(1180.0).px(34.0).pt(14.0).pb(40.0).gap(22.0).child(seite)),
+                        .child(col().w_full().max_w(1180.0).px(t::S6).pt(t::S6).pb(48.0).gap(t::S5).child(seite)),
                 ),
         )
 }
@@ -93,16 +93,16 @@ fn nav(schluessel: &str, symbol: &'static Icon, label: &str, aktiv: bool, kurz: 
         .role("button")
         .label(label.to_string())
         .focusable(true)
-        .h(30.0)
+        .h(t::H_KLEIN)
         .px(8.0)
-        .gap(9.0)
+        .gap(t::S2)
         .items_center()
         .cursor(Cursor::Pointer)
         .on_press(move |s: &mut App, tx: &mut Tx| aktion(s, tx))
         .child(icon(symbol, 15.0).color(t::tinte()))
         .child(text(label.to_string()).font(t::NAV).color(t::tinte()).grow(1.0).shrink().truncate())
         .child(text(kurz.to_string()).font(t::WINZIG).color(t::tinte_leise()));
-    r = if aktiv { r.fill(t::papier()).border(1.2, t::tinte()) } else { r.hover(t::hover()) };
+    r = if aktiv { r.fill(t::papier()).border(t::RAHMEN, t::tinte()) } else { r.hover(t::hover()) };
     r.help(format!("{label} ({kurz})"))
 }
 
@@ -120,7 +120,7 @@ fn seitenleiste(s: &App) -> El {
         .px(12.0)
         .pt(18.0)
         .pb(14.0)
-        .gap(2.0)
+        .gap(t::S1)
         .child(text("Mündliche").font(t::APP_TITEL).color(t::tinte()).px(2.0))
         .child(text("Noten").font(t::APP_TITEL).color(t::tinte()).px(2.0))
         .child(text(format!("Schuljahr {}", d.einstellungen.schuljahr)).font(t::KLEIN).color(t::tinte_weich()).px(2.0).mt(2.0))
@@ -139,7 +139,7 @@ fn seitenleiste(s: &App) -> El {
     if kurse.is_empty() {
         c = c.child(text("Noch keine Kurse").font(t::KLEIN).color(t::tinte_leise()).px(8.0).py(4.0));
     }
-    let mut liste = col().gap(2.0);
+    let mut liste = col().gap(t::S1);
     for (i, k) in kurse.iter().enumerate() {
         let id = k.id;
         let aktiv = s.ui.kurs == Some(id) && matches!(screen, Screen::Bewerten | Screen::Uebersicht | Screen::Schueler(_));
@@ -149,9 +149,9 @@ fn seitenleiste(s: &App) -> El {
             .role("button")
             .label(d.kurs_name(id))
             .focusable(true)
-            .h(30.0)
+            .h(t::H_KLEIN)
             .px(10.0)
-            .gap(6.0)
+            .gap(t::S2)
             .items_center()
             .cursor(Cursor::Pointer)
             .on_press(move |s: &mut App, tx: &mut Tx| {
@@ -169,7 +169,7 @@ fn seitenleiste(s: &App) -> El {
         if i < 9 {
             r = r.child(text(format!("Strg+{}", i + 1)).font(t::WINZIG).color(t::tinte_leise()));
         }
-        r = if aktiv { r.fill(t::papier()).border(1.2, t::tinte()) } else { r.hover(t::hover()) };
+        r = if aktiv { r.fill(t::papier()).border(t::RAHMEN, t::tinte()) } else { r.hover(t::hover()) };
         liste = liste.child(r);
     }
     c = c.child(liste.scroll(ScrollSpec { stick_bottom: false }).shrink().min_h(0.0));

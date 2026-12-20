@@ -1,0 +1,6 @@
+[
+  {"t": 0.10, "focus_key": "namen"},
+  {"t": 0.20, "type": "key", "name": "End", "cmd": true},
+  {"t": 0.30, "type": "key", "name": "Enter"},
+  {"t": 0.40, "type": "type", "text": "Zander, Lotta", "every": 0.02}
+]

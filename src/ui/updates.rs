@@ -56,7 +56,7 @@ pub fn balken(s: &App) -> El {
         return el();
     }
     let (zeile, anteil) = statuszeile(s);
-    let mut mitte = col().grow(1.0).shrink().min_w(0.0).gap(6.0).child(text(zeile).font(t::TEXT_FETT).color(t::tinte()).truncate());
+    let mut mitte = col().grow(1.0).shrink().min_w(0.0).gap(t::S2).child(text(zeile).font(t::TEXT_FETT).color(t::tinte()).truncate());
     if let Some(a) = anteil {
         mitte = mitte.child(widgets::fortschritt(a, 6.0).max_w(360.0));
     }
@@ -64,7 +64,7 @@ pub fn balken(s: &App) -> El {
         .w_full()
         .px(20.0)
         .py(10.0)
-        .gap(14.0)
+        .gap(t::S3)
         .items_center()
         .fill(t::gelb_weich())
         .border_sides([0.0, 0.0, 1.2, 0.0], t::tinte())
@@ -102,16 +102,16 @@ pub fn abschnitt(s: &App) -> El {
     if let Some(n) = notizen.filter(|n| !n.is_empty()) {
         let kurz: String = n.chars().take(900).collect();
         c = c.child(
-            col().gap(4.0)
+            col().gap(t::S1)
                 .padding(12.0)
                 .fill(t::zelle())
-                .radius(6.0)
+                .radius(t::R)
                 .child(text("Was ist neu").font(t::KLEIN_FETT).color(t::tinte_weich()))
                 .child(text(kurz).font(t::KLEIN).color(t::tinte()).wrap()),
         );
     }
     c.child(
-        row().gap(8.0)
+        row().gap(t::S2)
             .flex_wrap()
             .child(knopf("update-suchen", "Nach Updates suchen", Some(&icons::SUCHE), Art::Normal, None).on_press(|s: &mut App, tx: &mut Tx| s.update_pruefen(true, tx)))
             .child(aktion(s))

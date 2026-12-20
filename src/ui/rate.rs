@@ -12,7 +12,7 @@ pub fn ansicht(s: &App) -> El {
     let Some(d) = s.daten() else { return el() };
     let Some(kurs_id) = s.ui.kurs.filter(|k| d.kurs(*k).is_some()) else {
         return col()
-            .gap(18.0)
+            .gap(t::S4)
             .child(widgets::kopf(Kopf {
                 zurueck: None,
                 oberzeile: format!("Schuljahr {}", d.einstellungen.schuljahr),
@@ -41,8 +41,8 @@ pub fn ansicht(s: &App) -> El {
     let n = kinder.len();
     let hj = d.einstellungen.halbjahr_von(crate::app::heute());
     let zeit = match stunde {
-        Some(st) => format!("{}, {} · {}", model::wochentag(st.datum), model::datum_text(st.datum), st.beginn.format("%H:%M")),
-        None => "beginnt mit der ersten Taste".into(),
+        Some(st) => format!("{} {} · {}", model::wochentag(st.datum), st.datum.format("%d.%m."), st.beginn.format("%H:%M")),
+        None => "startet mit erster Taste".into(),
     };
     let anteil = if n == 0 { 0.0 } else { (bewertet + abwesend) as f32 / n as f32 };
 
@@ -56,14 +56,14 @@ pub fn ansicht(s: &App) -> El {
         "durchgang-zahlen",
         vec![
             Kennzahl::neu("Bewertet", bewertet.to_string(), format!("von {n} Kindern")),
-            Kennzahl::neu("Abwesend", abwesend.to_string(), "zählt nicht in den Schnitt"),
-            Kennzahl::neu("Noch offen", offen.to_string(), "übersprungen = keine Wertung"),
+            Kennzahl::neu("Abwesend", abwesend.to_string(), "nicht im Schnitt"),
+            Kennzahl::neu("Noch offen", offen.to_string(), "ohne Wertung"),
             Kennzahl::neu("Stunde", if stunde.is_some() { "läuft" } else { "neu" }, zeit),
             Kennzahl::neu("Durchgang", format!("{:.0} %", anteil * 100.0), "").betont(Some(anteil)),
         ],
     );
 
-    let mut liste = col().key("kinderliste").w_full().gap(4.0);
+    let mut liste = col().key("kinderliste").w_full().gap(t::S1);
     for (i, k) in kinder.iter().enumerate() {
         let wert = stunde.and_then(|st| d.aktuell(st.id, k.id)).map(|e| e.wert);
         let notiz = stunde.and_then(|st| d.aktuell(st.id, k.id)).map(|e| e.notiz.clone()).unwrap_or_default();
@@ -73,14 +73,14 @@ pub fn ansicht(s: &App) -> El {
         liste = liste.child(widgets::leer("Keine Kinder in dieser Klasse", "Füge unter Klassen & Kurse Namen hinzu."));
     }
 
-    col().gap(22.0)
+    col().gap(t::S5)
         .child(kopf)
         .child(zahlen)
-        .child(row().w_full().gap(22.0).items_start().child(liste.grow(1.0).shrink().min_w(0.0)).child(seitenpanel(s)))
+        .child(row().w_full().gap(t::S5).items_start().child(liste.grow(1.0).shrink().min_w(0.0)).child(seitenpanel(s)))
 }
 
 fn zeile(i: usize, name: &str, id: u64, wert: Option<Wert>, notiz: &str, aktuell: bool) -> El {
-    let mut knoepfe = row().gap(4.0).items_center();
+    let mut knoepfe = row().gap(t::S1).items_center();
     for (p, label) in STUFEN {
         let gewaehlt = wert == Some(Wert::Punkte(p));
         knoepfe = knoepfe.child(
@@ -88,9 +88,9 @@ fn zeile(i: usize, name: &str, id: u64, wert: Option<Wert>, notiz: &str, aktuell
                 .role("radio")
                 .checked(gewaehlt)
                 .label(format!("{label} ({})", model::punkte_text(p)))
-                .size(34.0, 26.0)
+                .size(30.0, 26.0)
                 .center()
-                .radius(5.0)
+                .radius(t::R)
                 .cursor(Cursor::Pointer)
                 .fill(if gewaehlt { t::stufe(p) } else { t::papier() })
                 .border(if gewaehlt { 1.4 } else { 1.0 }, if gewaehlt { t::tinte() } else { t::zelle_rand() })
@@ -113,7 +113,7 @@ fn zeile(i: usize, name: &str, id: u64, wert: Option<Wert>, notiz: &str, aktuell
             .h(26.0)
             .px(8.0)
             .center()
-            .radius(5.0)
+            .radius(t::R)
             .ml(4.0)
             .cursor(Cursor::Pointer)
             .fill(if abw { t::grau() } else { t::papier() })
@@ -127,7 +127,7 @@ fn zeile(i: usize, name: &str, id: u64, wert: Option<Wert>, notiz: &str, aktuell
             })
             .child(text("abw.").font(t::KLEIN_FETT).color(t::tinte())),
     );
-    let mut namensspalte = col().grow(1.0).shrink().min_w(0.0).gap(1.0).child(
+    let mut namensspalte = col().grow(1.0).shrink().min_w(0.0).gap(t::S1).child(
         text(name.to_string()).font(if aktuell { t::TEXT_FETT } else { t::TEXT }).color(t::tinte()).truncate(),
     );
     if !notiz.is_empty() {
@@ -139,7 +139,7 @@ fn zeile(i: usize, name: &str, id: u64, wert: Option<Wert>, notiz: &str, aktuell
         .min_h(42.0)
         .px(10.0)
         .py(6.0)
-        .gap(10.0)
+        .gap(t::S3)
         .items_center()
         .cursor(Cursor::Pointer)
         .on_press(move |s: &mut App, tx: &mut Tx| {
@@ -151,7 +151,7 @@ fn zeile(i: usize, name: &str, id: u64, wert: Option<Wert>, notiz: &str, aktuell
         .child(namensspalte)
         .child(knoepfe);
     r = if aktuell {
-        r.fill(t::auswahl()).border(1.5, t::tinte())
+        r.fill(t::auswahl()).border(t::RAHMEN, t::tinte())
     } else {
         r.border_sides([0.0, 0.0, 1.0, 0.0], t::linie()).hover(t::hover())
     };
@@ -161,7 +161,7 @@ fn zeile(i: usize, name: &str, id: u64, wert: Option<Wert>, notiz: &str, aktuell
 fn seitenpanel(s: &App) -> El {
     let Some(d) = s.daten() else { return el() };
     let kinder = s.kinder();
-    let mut panel = col().key("jetzt-dran").w(300.0).gap(14.0);
+    let mut panel = col().key("jetzt-dran").w(280.0).gap(t::S3);
     if let Some(k) = kinder.get(s.ui.cursor) {
         let index = s.ui.kurs.map(|kurs| d.index(kurs));
         let bisher = index.as_ref().map(|ix| crate::grading::auswerten(ix, k.id, None));
@@ -175,7 +175,7 @@ fn seitenpanel(s: &App) -> El {
                 text(format!("{} Bewertungen bisher · zuletzt {letzte}", a.n)).font(t::KLEIN).color(t::tinte_weich()).wrap(),
             );
         }
-        let mut stufen = col().gap(6.0).mt(4.0);
+        let mut stufen = col().gap(t::S2).mt(4.0);
         for (i, (p, label)) in STUFEN.iter().enumerate() {
             let p = *p;
             let gewaehlt = wert == Some(Wert::Punkte(p));
@@ -183,11 +183,11 @@ fn seitenpanel(s: &App) -> El {
                 row().key(format!("gross-{p}"))
                     .role("button")
                     .label(format!("{label} {}", model::punkte_text(p)))
-                    .h(38.0)
+                    .h(t::H)
                     .px(10.0)
-                    .gap(10.0)
+                    .gap(t::S3)
                     .items_center()
-                    .radius(6.0)
+                    .radius(t::R)
                     .cursor(Cursor::Pointer)
                     .fill(t::stufe(p))
                     .border(if gewaehlt { 2.0 } else { 1.0 }, if gewaehlt { t::tinte() } else { t::tinte().alpha(0.18) })
@@ -199,14 +199,18 @@ fn seitenpanel(s: &App) -> El {
             );
         }
         karte = karte.child(stufen);
+        let abwesend = wert == Some(Wert::Abwesend);
         karte = karte.child(
-            row().gap(6.0)
-                .flex_wrap()
+            col().gap(t::S2)
                 .child(
-                    knopf("abwesend", "Abwesend", None, Art::Normal, Some("A"))
+                    zusatz_zeile("abwesend", "A", "Abwesend", abwesend)
+                        .fill(if abwesend { t::grau() } else { t::papier() })
                         .on_press(|s: &mut App, tx: &mut Tx| s.bewerten(Wert::Abwesend, tx)),
                 )
-                .child(knopf("weiter", "Überspringen", None, Art::Normal, Some("␣")).on_press(|s: &mut App, tx: &mut Tx| s.ueberspringen(tx))),
+                .child(
+                    zusatz_zeile("weiter", "Leer", "Überspringen", false)
+                        .on_press(|s: &mut App, tx: &mut Tx| s.ueberspringen(tx)),
+                ),
         );
         if s.ui.notiz_offen {
             karte = karte.child(
@@ -231,7 +235,7 @@ fn seitenpanel(s: &App) -> El {
     }
     let (_, _, offen) = s.durchgang();
     let stunde_laeuft = s.offene_stunde().is_some();
-    let mut aktionen = col().gap(8.0);
+    let mut aktionen = col().gap(t::S2);
     if stunde_laeuft {
         let label = if offen == 0 { "Stunde abschließen" } else { "Stunde abschließen …" };
         aktionen = aktionen.child(
@@ -246,10 +250,10 @@ fn seitenpanel(s: &App) -> El {
     );
     panel = panel.child(aktionen);
     panel.child(
-        col().gap(6.0)
+        col().gap(t::S2)
             .padding(12.0)
             .fill(t::zelle())
-            .radius(6.0)
+            .radius(t::R)
             .child(text("Tastatur").font(t::KLEIN_FETT).color(t::tinte_weich()))
             .child(tastenzeile(&["1", "–", "5"], "bewerten, springt weiter"))
             .child(tastenzeile(&["A"], "abwesend"))
@@ -260,8 +264,27 @@ fn seitenpanel(s: &App) -> El {
     )
 }
 
+/// Zeile im Stil der Bewertungsknöpfe für Abwesend und Überspringen.
+fn zusatz_zeile(schluessel: &str, kappe: &str, label: &str, gewaehlt: bool) -> El {
+    row().key(schluessel.to_string())
+        .role("button")
+        .label(label.to_string())
+        .focusable(true)
+        .h(t::H)
+        .px(t::S3)
+        .gap(t::S3)
+        .items_center()
+        .radius(t::R)
+        .cursor(Cursor::Pointer)
+        .fill(t::papier())
+        .border(if gewaehlt { 2.0 } else { t::RAHMEN }, t::tinte())
+        .hover(t::hover())
+        .child(taste(kappe))
+        .child(text(label.to_string()).font(t::TEXT_FETT).color(t::tinte()).grow(1.0).shrink().truncate())
+}
+
 fn tastenzeile(tasten: &[&str], was: &str) -> El {
-    let mut r = row().gap(4.0).items_center();
+    let mut r = row().gap(t::S1).items_center();
     for k in tasten {
         if *k == "–" {
             r = r.child(text("–").font(t::KLEIN).color(t::tinte_weich()));

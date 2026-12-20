@@ -12,14 +12,14 @@ pub fn marker(label: impl Into<String>, farbe: Color, stil: rune::tok::TextStyle
         .font(stil)
         .color(t::tinte())
         .px(3.0)
-        .radius(2.0)
+        .radius(t::R_KLEIN)
         .linear_gradient(std::f32::consts::PI, [(0.0, klar), (0.42, klar), (0.42, farbe), (0.92, farbe), (0.92, klar), (1.0, klar)])
         .truncate()
 }
 
 /// Pastell-Label mit voller Füllung, wie die Monatszeilen der Vorlage.
 pub fn label_fuellung(label: impl Into<String>, farbe: Color) -> El {
-    el().h(19.0).px(6.0).items_center().fill(farbe).radius(2.0).child(text(label.into()).font(t::KLEIN_FETT).color(t::tinte()).truncate())
+    el().h(19.0).px(6.0).items_center().fill(farbe).radius(t::R_KLEIN).child(text(label.into()).font(t::KLEIN_FETT).color(t::tinte()).truncate())
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -43,13 +43,13 @@ pub fn knopf(schluessel: &str, label: &str, symbol: Option<&'static Icon>, art: 
         .role("button")
         .label(label.to_string())
         .focusable(true)
-        .h(34.0)
-        .px(12.0)
-        .gap(7.0)
+        .h(t::H)
+        .px(t::S3)
+        .gap(t::S2)
         .items_center()
-        .radius(6.0)
+        .radius(t::R)
         .fill(fill)
-        .border(1.2, rand)
+        .border(t::RAHMEN, rand)
         .cursor(Cursor::Pointer)
         .hover(if art == Art::Primaer { Color::WHITE.alpha(0.12) } else { t::hover() })
         .press(t::tinte().alpha(0.1));
@@ -78,7 +78,7 @@ fn taste_auf(k: &str, dunkel: bool) -> El {
         .min_w(19.0)
         .px(5.0)
         .center()
-        .radius(4.0)
+        .radius(t::R_KLEIN)
         .fill(fill)
         .border_sides([1.0, 1.0, 2.0, 1.0], rand)
         .child(text(k.to_string()).font(t::TASTE).color(farbe))
@@ -89,7 +89,7 @@ pub fn datum_badge(s: &str) -> El {
     el().w(62.0)
         .h(22.0)
         .center()
-        .radius(3.0)
+        .radius(t::R_KLEIN)
         .fill(t::gelb_badge())
         .border(1.0, t::tinte())
         .child(text(s.to_string()).font(t::KLEIN_FETT).color(t::tinte()))
@@ -103,7 +103,7 @@ pub fn wert_pille(w: crate::model::Wert) -> El {
         Wert::Abwesend => (t::grau(), "abw.".into()),
         Wert::Entfernt => (t::papier(), "–".into()),
     };
-    el().h(22.0).min_w(34.0).px(7.0).center().radius(11.0).fill(fill).border(1.0, t::tinte().alpha(0.25))
+    el().h(22.0).min_w(34.0).px(7.0).center().radius(t::R_KLEIN).fill(fill).border(1.0, t::tinte().alpha(0.25))
         .child(text(txt).font(t::KLEIN_FETT).color(t::tinte()))
 }
 
@@ -130,7 +130,7 @@ impl Kennzahl {
 /// Die Kennzahlen-Leiste: ein umrandeter Kasten, durch Linien geteilt, eine Zelle gelb betont.
 pub fn kennzahlen(schluessel: &str, zahlen: Vec<Kennzahl>) -> El {
     let n = zahlen.len();
-    let mut r = row().key(schluessel.to_string()).w_full().h(92.0).border(1.2, t::tinte()).border_layout().clip_rounded(0.0);
+    let mut r = row().key(schluessel.to_string()).w_full().h(92.0).border(t::RAHMEN, t::tinte()).border_layout().clip_rounded(0.0);
     for (i, k) in zahlen.into_iter().enumerate() {
         let mut zelle = col()
             .grow(1.0)
@@ -139,7 +139,7 @@ pub fn kennzahlen(schluessel: &str, zahlen: Vec<Kennzahl>) -> El {
             .h_full()
             .px(14.0)
             .py(11.0)
-            .gap(2.0)
+            .gap(t::S1)
             .fill(if k.betont { t::gelb_weich() } else { t::papier() });
         if i + 1 < n {
             zelle = zelle.border_sides([0.0, 1.0, 0.0, 0.0], t::linie());
@@ -179,14 +179,14 @@ pub struct Kopf<'a> {
 }
 
 pub fn kopf(k: Kopf<'_>) -> El {
-    let mut c = col().gap(2.0);
+    let mut c = col().gap(t::S1);
     if let Some((label, aktion)) = k.zurueck {
         c = c.child(
             row().key("zurueck")
                 .self_start()
-                .gap(2.0)
+                .gap(t::S1)
                 .items_center()
-                .mb(10.0)
+                .mb(t::S2)
                 .cursor(Cursor::Pointer)
                 .role("link")
                 .focusable(true)
@@ -194,13 +194,11 @@ pub fn kopf(k: Kopf<'_>) -> El {
                 .child(icon(&super::icons::ZURUECK, 12.0).color(t::tinte_weich()))
                 .child(text(label.to_string()).font(t::KLEIN).color(t::tinte_weich())),
         );
-    } else {
-        c = c.child(el().h(24.0));
     }
     c = c.child(text(k.oberzeile).font(t::KLEIN).color(t::tinte_weich()).mb(2.0));
     c = c.child(
         row().items_end()
-            .gap(10.0)
+            .gap(t::S3)
             .child(text(k.titel).font(t::TITEL).color(t::tinte()))
             .child(text(k.hand).font(t::TITEL_HAND).color(t::tinte()).mb(-2.0)),
     );
@@ -230,15 +228,15 @@ pub fn feld(
         .shrink();
     let kasten = row()
         .w_full()
-        .h(38.0)
-        .px(11.0)
+        .h(t::H)
+        .px(t::S3)
         .items_center()
-        .radius(6.0)
+        .radius(t::R)
         .fill(t::papier())
-        .border(1.2, t::tinte())
+        .border(t::RAHMEN, t::tinte())
         .child(eingabe);
     match label {
-        Some(l) => col().w_full().gap(5.0).child(text(l.to_string()).font(t::KLEIN_FETT).color(t::tinte_weich())).child(kasten),
+        Some(l) => col().w_full().gap(t::S1).child(text(l.to_string()).font(t::KLEIN_FETT).color(t::tinte_weich())).child(kasten),
         None => kasten,
     }
 }
@@ -260,31 +258,42 @@ pub fn feld_mehrzeilig(
         .caret(t::tinte(), t::gelb().alpha(0.45))
         .color(t::tinte())
         .w_full()
-        .min_h(hoehe - 20.0);
+        .wrap_anywhere()
+        .animate_edit_layout();
+    let innen = hoehe - 2.0 * t::S3;
+    let ansicht = col()
+        .key(format!("{schluessel}-scroll"))
+        .w_full()
+        .h(innen)
+        .min_h(0.0)
+        .scroll(rune::ScrollSpec { stick_bottom: false })
+        .scroll_edge_fade(t::S4)
+        .child(eingabe);
     col().w_full()
         .h(hoehe)
-        .padding(10.0)
-        .radius(6.0)
+        .padding(t::S3)
+        .radius(t::R)
         .fill(t::papier())
-        .border(1.2, t::tinte())
-        .child(eingabe.scroll(rune::ScrollSpec { stick_bottom: false }).grow(1.0).min_h(0.0))
+        .border(t::RAHMEN, t::tinte())
+        .clip_rounded(t::R)
+        .child(ansicht)
 }
 
 pub fn hinweis(symbol: &'static Icon, text_: &str, farbe: Color) -> El {
-    row().gap(8.0)
+    row().gap(t::S2)
         .items_start()
         .child(icon(symbol, 15.0).color(farbe).mt(1.0))
         .child(text(text_.to_string()).font(t::TEXT).color(t::tinte()).wrap().grow(1.0).shrink())
 }
 
 pub fn kasten() -> El {
-    col().border(1.2, t::tinte()).border_layout().padding(16.0).gap(10.0).fill(t::papier())
+    col().border(t::RAHMEN, t::tinte()).border_layout().padding(t::S5).gap(t::S3).fill(t::papier())
 }
 
 pub fn leer(titel: &str, text_: &str) -> El {
     col().w_full()
         .py(40.0)
-        .gap(8.0)
+        .gap(t::S2)
         .items_center()
         .child(text(titel.to_string()).font(t::HAND_KLEIN).color(t::tinte()))
         .child(text(text_.to_string()).font(t::TEXT).color(t::tinte_weich()).wrap().max_w(460.0).align(rune::Align::Center))
@@ -296,14 +305,14 @@ pub fn kontrollkaestchen(schluessel: &str, an: bool, label: &str, aktion: fn(&mu
         .checked(an)
         .label(label.to_string())
         .focusable(true)
-        .gap(9.0)
+        .gap(t::S2)
         .items_center()
         .cursor(Cursor::Pointer)
         .on_press(move |s: &mut App, tx: &mut Tx| aktion(s, tx))
         .child(
             el().size(18.0, 18.0)
                 .center()
-                .radius(4.0)
+                .radius(t::R_KLEIN)
                 .border(1.4, t::tinte())
                 .fill(if an { t::tinte() } else { t::papier() })
                 .child(if an { icon(&super::icons::HAKEN, 13.0).color(t::papier()) } else { el() }),

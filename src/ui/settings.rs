@@ -65,7 +65,7 @@ pub fn ansicht(s: &App) -> El {
         .child(widgets::abschnitt("Schuljahr"))
         .child(widgets::feld("schuljahr-feld", Some("Bezeichnung"), &s.f.schuljahr, |s| &mut s.f.schuljahr, "2026/27").w(200.0))
         .child(
-            row().gap(12.0)
+            row().gap(t::S3)
                 .flex_wrap()
                 .child(widgets::feld("hj0", Some("1. Halbjahr von"), &s.f.hj[0], hj(0), "TT.MM.JJJJ").w(150.0))
                 .child(widgets::feld("hj1", Some("bis"), &s.f.hj[1], hj(1), "TT.MM.JJJJ").w(150.0))
@@ -82,15 +82,15 @@ pub fn ansicht(s: &App) -> El {
             _ => |s| &mut s.f.grenzen[4],
         }
     };
-    let mut felder = row().gap(10.0).flex_wrap();
+    let mut felder = row().gap(t::S3).flex_wrap();
     for (i, edit) in s.f.grenzen.iter().enumerate() {
         felder = felder.child(widgets::feld(&format!("grenze-{i}"), Some(&format!("Note {} ab Ø", i + 1)), edit, grenze(i), "0,00").w(110.0));
     }
     let vorschau = match s.grenzen_aus_feldern() {
         Some(g) => {
-            let mut c = col().gap(4.0);
+            let mut c = col().gap(t::S1);
             for (note, bereich) in grading::tabelle(&g) {
-                c = c.child(row().gap(10.0).child(text(format!("Note {note}")).font(t::TEXT_FETT).color(t::tinte()).w(60.0)).child(text(bereich).font(t::TEXT).color(t::tinte())));
+                c = c.child(row().gap(t::S3).child(text(format!("Note {note}")).font(t::TEXT_FETT).color(t::tinte()).w(60.0)).child(text(bereich).font(t::TEXT).color(t::tinte())));
             }
             c
         }
@@ -114,7 +114,7 @@ pub fn ansicht(s: &App) -> El {
         .key("regeln")
         .child(widgets::abschnitt("Fairness und Ablauf"))
         .child(
-            row().gap(12.0)
+            row().gap(t::S3)
                 .flex_wrap()
                 .child(widgets::feld("min-bewertungen", Some("Notenvorschlag ab … Bewertungen"), &s.f.min_bewertungen, |s| &mut s.f.min_bewertungen, "5").w(240.0))
                 .child(widgets::feld("sperre", Some("Automatisch sperren nach … Minuten"), &s.f.sperre, |s| &mut s.f.sperre, "10").w(240.0)),
@@ -127,7 +127,7 @@ pub fn ansicht(s: &App) -> El {
         ));
 
     let uebernehmen = col()
-        .gap(8.0)
+        .gap(t::S2)
         .child(widgets::fehlerzeile(&s.ui.einstellungen_fehler))
         .child(knopf("uebernehmen", "Übernehmen", Some(&icons::HAKEN), Art::Primaer, None).self_start().on_press(|s: &mut App, tx: &mut Tx| s.einstellungen_uebernehmen(tx)));
 
@@ -141,7 +141,7 @@ pub fn ansicht(s: &App) -> El {
         ))
         .child(text(format!("Speicherort: {}", s.sys.pfade.ordner.display())).font(t::KLEIN).color(t::tinte_weich()).wrap().selectable(true))
         .child(
-            row().gap(12.0)
+            row().gap(t::S3)
                 .flex_wrap()
                 .items_end()
                 .child(widgets::feld("pw-aendern", Some("Neues Passwort"), &s.f.passwort, |s| &mut s.f.passwort, "mind. 8 Zeichen").w(220.0))
@@ -149,14 +149,14 @@ pub fn ansicht(s: &App) -> El {
                 .child(knopf("pw-speichern", "Passwort ändern", Some(&icons::SCHLOSS), Art::Normal, None).on_press(|s: &mut App, tx: &mut Tx| s.passwort_setzen(tx))),
         )
         .child(
-            row().gap(8.0)
+            row().gap(t::S2)
                 .flex_wrap()
                 .child(knopf("export", "Sicherung exportieren", Some(&icons::HERUNTER), Art::Normal, None).on_press(exportieren))
                 .child(knopf("import", "Sicherung einspielen", Some(&icons::HOCH), Art::Normal, None).on_press(importieren))
                 .child(knopf("jetzt-sperren", "Jetzt sperren", Some(&icons::SCHLOSS), Art::Leise, Some("Strg+L")).on_press(|s: &mut App, tx: &mut Tx| s.sperren(tx))),
         );
 
-    col().gap(22.0)
+    col().gap(t::S5)
         .child(kopf)
         .child(schuljahr)
         .child(umrechnung)

@@ -81,7 +81,7 @@ pub fn ansicht(s: &App, id: Id) -> El {
     );
 
     let aktionen = row()
-        .gap(8.0)
+        .gap(t::S2)
         .flex_wrap()
         .child(knopf("drucken", "Drucken", Some(&icons::DRUCKER), Art::Normal, Some("Strg+P")).on_press(move |s: &mut App, tx: &mut Tx| drucken(s, id, tx)))
         .child(knopf("pdf", "Als PDF speichern", Some(&icons::DOKUMENT), Art::Normal, None).on_press(move |s: &mut App, tx: &mut Tx| pdf_speichern(s, id, tx)))
@@ -104,7 +104,7 @@ pub fn ansicht(s: &App, id: Id) -> El {
         tabelle = tabelle.child(
             row().h(26.0)
                 .px(8.0)
-                .gap(12.0)
+                .gap(t::S3)
                 .items_center()
                 .fill(if trifft { t::gelb_weich() } else { t::papier() })
                 .border(if trifft { 1.2 } else { 0.0 }, t::tinte())
@@ -114,11 +114,11 @@ pub fn ansicht(s: &App, id: Id) -> El {
     }
     tabelle = tabelle.child(text("Tendenz: oberes Drittel +, unteres Drittel −.").font(t::KLEIN).color(t::tinte_weich()));
 
-    col().gap(22.0)
+    col().gap(t::S5)
         .child(kopf)
         .child(zahlen)
         .child(aktionen)
-        .child(row().w_full().gap(22.0).items_start().child(rechnung.grow(1.0).shrink().min_w(0.0)).child(tabelle.w(330.0)))
+        .child(row().w_full().gap(t::S5).items_start().child(rechnung.grow(1.0).shrink().min_w(0.0)).child(tabelle.w(330.0)))
         .child(protokoll(s, id, kurs_id, zeitraum))
 }
 
@@ -132,7 +132,7 @@ fn protokoll(s: &App, id: Id, kurs_id: Id, zeitraum: (chrono::NaiveDate, chrono:
         let stunde = st.id;
         let aktuell = verlauf.last().map(|e| e.wert);
         let offen = st.abgeschlossen.is_none();
-        let mut mitte = col().grow(1.0).shrink().min_w(0.0).gap(3.0);
+        let mut mitte = col().grow(1.0).shrink().min_w(0.0).gap(t::S1);
         let haupt = match verlauf.last() {
             Some(e) if !e.notiz.is_empty() => e.notiz.clone(),
             Some(_) => String::new(),
@@ -144,7 +144,7 @@ fn protokoll(s: &App, id: Id, kurs_id: Id, zeitraum: (chrono::NaiveDate, chrono:
         if verlauf.len() > 1 {
             for (alt, neu) in verlauf.iter().zip(verlauf.iter().skip(1)) {
                 mitte = mitte.child(
-                    row().gap(6.0)
+                    row().gap(t::S2)
                         .items_center()
                         .child(rune::icon(&icons::STIFT, 12.0).color(t::tinte_weich()))
                         .child(
@@ -173,7 +173,7 @@ fn protokoll(s: &App, id: Id, kurs_id: Id, zeitraum: (chrono::NaiveDate, chrono:
             .w_full()
             .min_h(44.0)
             .py(6.0)
-            .gap(14.0)
+            .gap(t::S3)
             .items_center()
             .border_sides([0.0, 0.0, 1.0, 0.0], t::linie())
             .child(widgets::datum_badge(&model::datum_kurz(st.datum)))
@@ -193,7 +193,7 @@ fn protokoll(s: &App, id: Id, kurs_id: Id, zeitraum: (chrono::NaiveDate, chrono:
     if stunden.is_empty() {
         liste = liste.child(text("Keine Stunden in diesem Halbjahr.").font(t::TEXT).color(t::tinte_weich()));
     }
-    col().gap(10.0)
+    col().gap(t::S3)
         .child(widgets::abschnitt("Alle Stunden"))
         .child(text("Jede Änderung nach Stundenende bleibt mit Datum und Grund sichtbar.").font(t::KLEIN).color(t::tinte_weich()))
         .child(liste)

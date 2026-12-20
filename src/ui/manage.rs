@@ -63,7 +63,7 @@ pub fn ansicht(s: &App) -> El {
         hand: "& Kurse".into(),
     });
 
-    let mut liste = col().key("klassenliste").w(250.0).gap(8.0);
+    let mut liste = col().key("klassenliste").w(250.0).gap(t::S2);
     let mut klassen: Vec<_> = d.klassen.iter().collect();
     klassen.sort_by_key(|k| k.name.to_lowercase());
     for (i, k) in klassen.iter().enumerate() {
@@ -76,9 +76,9 @@ pub fn ansicht(s: &App) -> El {
             .label(format!("Klasse {}", k.name))
             .focusable(true)
             .padding(12.0)
-            .gap(4.0)
+            .gap(t::S1)
             .cursor(Cursor::Pointer)
-            .border(1.2, if aktiv { t::tinte() } else { t::linie() })
+            .border(t::RAHMEN, if aktiv { t::tinte() } else { t::linie() })
             .border_layout()
             .fill(if aktiv { t::auswahl() } else { t::papier() })
             .hover(t::hover())
@@ -109,29 +109,28 @@ pub fn ansicht(s: &App) -> El {
         klasse_bearbeiten(s, s.ui.klasse.unwrap_or(0))
     };
 
-    col().gap(22.0).child(kopf).child(row().w_full().gap(24.0).items_start().child(liste).child(editor.grow(1.0).shrink().min_w(0.0)))
+    col().gap(t::S5).child(kopf).child(row().w_full().gap(t::S5).items_start().child(liste).child(editor.grow(1.0).shrink().min_w(0.0)))
 }
 
 fn namensbereich(s: &App, ziel: &str) -> El {
     let vorschau = model::namen_parsen(&s.f.namen.text);
-    let mut chips = row().gap(6.0).flex_wrap();
+    let mut chips = row().gap(t::S2).flex_wrap();
     for (v, n) in vorschau.iter().take(60) {
         let name = if v.is_empty() { n.clone() } else { format!("{v} {n}") };
-        chips = chips.child(el().h(24.0).px(8.0).center().radius(12.0).fill(t::zelle()).border(1.0, t::zelle_rand()).child(text(name).font(t::KLEIN).color(t::tinte())));
+        chips = chips.child(el().h(24.0).px(8.0).center().radius(t::R).fill(t::zelle()).border(1.0, t::zelle_rand()).child(text(name).font(t::KLEIN).color(t::tinte())));
     }
     if vorschau.len() > 60 {
         chips = chips.child(text(format!("… und {} weitere", vorschau.len() - 60)).font(t::KLEIN).color(t::tinte_weich()));
     }
-    col().gap(10.0)
+    col().gap(t::S3)
         .child(
-            row().items_end()
-                .justify_between()
-                .child(text("Namen – eine Zeile pro Kind").font(t::KLEIN_FETT).color(t::tinte_weich()))
-                .child(text("„Nachname, Vorname“ oder „Vorname Nachname“").font(t::KLEIN).color(t::tinte_leise())),
+            col().gap(t::S1)
+                .child(text("Namen – ein Name pro Zeile").font(t::KLEIN_FETT).color(t::tinte_weich()))
+                .child(text("„Nachname, Vorname“ oder „Vorname Nachname“").font(t::KLEIN).color(t::tinte_leise()).wrap()),
         )
         .child(widgets::feld_mehrzeilig("namen", &s.f.namen, |s| &mut s.f.namen, &format!("Namen hier einfügen oder tippen …\nMüller, Anna\nBen Schmidt\n\n{ziel}"), 170.0))
         .child(
-            row().gap(8.0)
+            row().gap(t::S2)
                 .flex_wrap()
                 .child(knopf("einfuegen", "Aus Zwischenablage einfügen", Some(&icons::EINFUEGEN), Art::Normal, None).on_press(einfuegen))
                 .child(knopf("csv", "CSV-Datei importieren", Some(&icons::HOCH), Art::Normal, None).on_press(csv_importieren)),
@@ -139,7 +138,7 @@ fn namensbereich(s: &App, ziel: &str) -> El {
         .child(if vorschau.is_empty() {
             el()
         } else {
-            col().gap(8.0)
+            col().gap(t::S2)
                 .child(text(format!("{} Namen erkannt", vorschau.len())).font(t::KLEIN_FETT).color(t::gruen()))
                 .child(chips)
         })
@@ -148,7 +147,7 @@ fn namensbereich(s: &App, ziel: &str) -> El {
 fn neue_klasse(s: &App) -> El {
     widgets::kasten()
         .key("neue-klasse-editor")
-        .gap(14.0)
+        .gap(t::S3)
         .child(widgets::abschnitt("Neue Klasse"))
         .child(
             widgets::feld("klassenname", Some("Klassenname"), &s.f.klassenname, |s| &mut s.f.klassenname, "z. B. 7b").on_key_preview(
@@ -170,25 +169,25 @@ fn klasse_bearbeiten(s: &App, id: Id) -> El {
     let Some(d) = s.daten() else { return el() };
     let Some(k) = d.klasse(id) else { return el() };
 
-    let mut kurse = row().gap(8.0).flex_wrap().items_center();
+    let mut kurse = row().gap(t::S2).flex_wrap().items_center();
     for kurs in d.kurse.iter().filter(|x| x.klasse_id == id) {
         let kid = kurs.id;
         let stunden = d.stunden.iter().filter(|x| x.kurs_id == kid).count();
         kurse = kurse.child(
             row().key(format!("kurs-{kid}"))
-                .h(34.0)
+                .h(t::H)
                 .pl(10.0)
                 .pr(4.0)
-                .gap(8.0)
+                .gap(t::S2)
                 .items_center()
-                .border(1.2, t::tinte())
-                .radius(6.0)
+                .border(t::RAHMEN, t::tinte())
+                .radius(t::R)
                 .child(
                     row().key("oeffnen")
                         .role("button")
                         .label(format!("{} bewerten", kurs.fach))
                         .focusable(true)
-                        .gap(8.0)
+                        .gap(t::S2)
                         .items_center()
                         .cursor(Cursor::Pointer)
                         .help("Jetzt bewerten")
@@ -203,7 +202,7 @@ fn klasse_bearbeiten(s: &App, id: Id) -> El {
                         .label(format!("Kurs {} löschen", kurs.fach))
                         .size(26.0, 26.0)
                         .center()
-                        .radius(4.0)
+                        .radius(t::R_KLEIN)
                         .cursor(Cursor::Pointer)
                         .hover(t::hover())
                         .on_press(move |s: &mut App, _: &mut Tx| s.ui.overlay = Overlay::KursLoeschen { kurs: kid })
@@ -212,7 +211,8 @@ fn klasse_bearbeiten(s: &App, id: Id) -> El {
         );
     }
     let fach = row()
-        .gap(8.0)
+        .gap(t::S2)
+        .flex_wrap()
         .items_end()
         .child(
             widgets::feld("fach", Some("Neues Fach"), &s.f.fach, |s| &mut s.f.fach, "z. B. Mathe").w(260.0).on_key_preview(
@@ -227,7 +227,7 @@ fn klasse_bearbeiten(s: &App, id: Id) -> El {
         )
         .child(knopf("fach-anlegen", "Fach hinzufügen", Some(&icons::PLUS), Art::Primaer, Some("Enter")).on_press(|s: &mut App, tx: &mut Tx| s.kurs_anlegen(tx)));
 
-    let mut kinder = row().gap(6.0).flex_wrap();
+    let mut kinder = row().gap(t::S2).flex_wrap();
     let mut alle: Vec<_> = k.schueler.iter().collect();
     alle.sort_by_key(|x| (x.ausgetreten, x.nachname.to_lowercase(), x.vorname.to_lowercase()));
     for kind in alle {
@@ -237,7 +237,7 @@ fn klasse_bearbeiten(s: &App, id: Id) -> El {
                 .w(260.0)
                 .h(32.0)
                 .px(8.0)
-                .gap(8.0)
+                .gap(t::S2)
                 .items_center()
                 .border_sides([0.0, 0.0, 1.0, 0.0], t::linie())
                 .child(text(kind.name()).font(t::TEXT).color(if kind.ausgetreten { t::tinte_leise() } else { t::tinte() }).truncate().grow(1.0).shrink())
@@ -258,7 +258,7 @@ fn klasse_bearbeiten(s: &App, id: Id) -> El {
                         .label(format!("{} endgültig löschen", kind.name()))
                         .size(24.0, 24.0)
                         .center()
-                        .radius(4.0)
+                        .radius(t::R_KLEIN)
                         .cursor(Cursor::Pointer)
                         .hover(t::hover())
                         .help("Endgültig löschen, mit allen Bewertungen")
@@ -269,10 +269,10 @@ fn klasse_bearbeiten(s: &App, id: Id) -> El {
     }
 
     col().key(format!("klasse-editor-{id}"))
-        .gap(22.0)
+        .gap(t::S5)
         .child(
             widgets::kasten()
-                .child(row().items_end().gap(10.0).child(widgets::abschnitt(&format!("Klasse {}", k.name))).child(text(format!("{} Kinder", k.aktive().len())).font(t::KLEIN).color(t::tinte_weich())))
+                .child(row().items_end().gap(t::S3).child(widgets::abschnitt(&format!("Klasse {}", k.name))).child(text(format!("{} Kinder", k.aktive().len())).font(t::KLEIN).color(t::tinte_weich())))
                 .child(text("Fächer").font(t::KLEIN_FETT).color(t::tinte_weich()))
                 .child(kurse)
                 .child(fach),
