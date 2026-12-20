@@ -1,0 +1,13 @@
+# Änderungen
+
+Neue Einträge oben. Die Überschrift muss genau `## <Version>` lauten, damit der Text
+im GitHub Release und in der App unter „Was ist neu“ erscheint.
+
+## 0.1.0
+
+- Erste Version: Kinder nach der Stunde per Tastatur bewerten (1–5 für −2 bis +2, A für abwesend, Leertaste zum Überspringen).
+- Übersicht pro Kurs mit Raster, Fairness-Hinweisen und letzten Einträgen.
+- Schülerblatt mit Rechenweg, Umrechnungstabelle und Korrekturverlauf, zum Drucken oder als PDF.
+- Verschlüsselte Datenspeicherung mit Passwort, Wiederherstellungsschlüssel, automatischer Sperre und Backups.
+- Klassen per Einfügen aus der Zwischenablage oder CSV anlegen.
+- Updates werden automatisch gesucht und heruntergeladen.

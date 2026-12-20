@@ -1,0 +1,45 @@
+[package]
+name = "muendliche-noten"
+version = "0.1.0"
+edition = "2024"
+description = "Mündliche Noten: schnelle, faire und nachvollziehbare Einschätzung der mündlichen Mitarbeit"
+license = "Apache-2.0"
+repository = "https://github.com/CeeFeS/MuendlicheNotenTool"
+publish = false
+
+[[bin]]
+name = "muendliche-noten"
+path = "src/main.rs"
+
+[features]
+hot = ["rune/hot"]
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "44176b2006271ffdb7d864279621cfbe3bf22451", features = ["native-file-dialog"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chacha20poly1305 = "0.10"
+argon2 = "0.5"
+zeroize = { version = "1", features = ["derive"] }
+getrandom = "0.3"
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std"] }
+csv = "1"
+directories = "6"
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true
+
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
+
+[profile.rune-hot]
+inherits = "dev"
+debug = 0
+incremental = true

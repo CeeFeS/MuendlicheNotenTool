@@ -1,0 +1,12 @@
+[dev]
+patch = ["src/ui/**/*.rs"]
+features = []
+bin = "muendliche-noten"
+
+[bundle]
+name = "Mündliche Noten"
+id = "de.muendliche-noten.app"
+icon = "assets/icon.svg"
+category = "Education"
+copyright = "Mündliche Noten"
+publisher = "CN=Muendliche Noten"

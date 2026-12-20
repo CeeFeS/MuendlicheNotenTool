@@ -1,0 +1,157 @@
+name: Release
+
+# Jeder Push auf main wird getestet. Steht in Cargo.toml eine Version, zu der es noch kein
+# Release gibt, werden alle Pakete gebaut und als GitHub Release veröffentlicht.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RUNE_REV: 44176b2006271ffdb7d864279621cfbe3bf22451
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      neu: ${{ steps.v.outputs.neu }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: v
+        run: |
+          V=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then
+            echo "neu=false" >> "$GITHUB_OUTPUT"
+            echo "Version $V ist schon veröffentlicht, es wird nur getestet."
+          else
+            echo "neu=true" >> "$GITHUB_OUTPUT"
+            echo "Neue Version $V wird gebaut und veröffentlicht."
+          fi
+
+  tests:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon0 libwayland-client0
+      - run: cargo test --locked
+
+  bauen:
+    needs: [version, tests]
+    if: needs.version.outputs.neu == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-22.04
+            formate: tar-gz,deb,appimage
+            ziel: ""
+          - name: Windows
+            os: windows-latest
+            formate: win-setup,win-zip,msix
+            ziel: ""
+          - name: macOS (Apple Silicon)
+            os: macos-14
+            formate: dmg
+            ziel: ""
+          - name: macOS (Intel)
+            os: macos-14
+            formate: dmg
+            ziel: x86_64-apple-darwin
+    name: Bauen ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.ziel }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.ziel }}
+
+      - name: Rune-CLI
+        run: cargo install --locked --git https://github.com/anomalyco/rune --rev ${{ env.RUNE_REV }} rune-cli
+
+      - name: AppImage-Werkzeuge
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon0 libwayland-client0 file
+          curl -sSfL -o "$RUNNER_TEMP/appimagetool" https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          curl -sSfL -o "$RUNNER_TEMP/runtime-x86_64" https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          echo "APPIMAGETOOL=$RUNNER_TEMP/appimagetool" >> "$GITHUB_ENV"
+          echo "APPIMAGE_RUNTIME_FILE=$RUNNER_TEMP/runtime-x86_64" >> "$GITHUB_ENV"
+          echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
+
+      - name: Pakete bauen
+        shell: bash
+        run: |
+          ZIEL=""
+          if [ -n "${{ matrix.ziel }}" ]; then ZIEL="--target ${{ matrix.ziel }}"; fi
+          rune bundle --format ${{ matrix.formate }} --out-dir dist $ZIEL
+          # Feste Dateinamen, damit die Download-Links in der Readme immer stimmen.
+          for f in dist/*.deb; do [ -e "$f" ] && mv "$f" dist/muendliche-noten-linux-x86_64.deb; done
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pakete-${{ strategy.job-index }}
+          path: |
+            dist/*.tar.gz
+            dist/*.deb
+            dist/*.AppImage
+            dist/*-setup.exe
+            dist/*.zip
+            dist/*.msix
+            dist/*.dmg
+          if-no-files-found: error
+
+  veroeffentlichen:
+    needs: [version, bauen]
+    if: ${{ !cancelled() && needs.version.outputs.neu == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Versionshinweise
+        run: |
+          V="${{ needs.version.outputs.version }}"
+          awk -v v="$V" '/^## /{p=($2==v); next} p' CHANGELOG.md > notizen.md
+          if [ ! -s notizen.md ]; then echo "Verbesserungen und Fehlerbehebungen." > notizen.md; fi
+          {
+            echo ""
+            echo "---"
+            echo "**Download:** Windows: \`…-setup.exe\` · Mac (M1–M4): \`…-macos-aarch64.dmg\` · Mac (Intel): \`…-macos-x86_64.dmg\` · Linux: \`…AppImage\` oder \`.deb\`."
+            echo "Bereits installiert? Die App meldet das Update selbst (Einstellungen → Updates)."
+          } >> notizen.md
+          cat notizen.md
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Mündliche Noten ${{ needs.version.outputs.version }}
+          body_path: notizen.md
+          files: dist/*
+          fail_on_unmatched_files: true
