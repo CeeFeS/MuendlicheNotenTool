@@ -47,6 +47,7 @@ pub enum Overlay {
     Korrektur { stunde: Id, schueler: Id, wert: Option<Wert> },
     Endnote { schueler: Id },
     KlasseLoeschen { klasse: Id },
+    SchuelerLoeschen { schueler: Id },
     KursLoeschen { kurs: Id },
     Import { bytes: Vec<u8> },
     /// Nach dem Entsperren mit dem Wiederherstellungsschlüssel: neues Passwort ist Pflicht.
@@ -909,6 +910,23 @@ impl App {
         }
         self.cursor_auf_start();
         self.geaendert(tx);
+    }
+
+    /// Löscht ein Kind endgültig mit allen Bewertungen, Notizen und Endnoten (Art. 17 DSGVO).
+    pub fn schueler_loeschen(&mut self, tx: &mut Tx) {
+        let Overlay::SchuelerLoeschen { schueler } = self.ui.overlay else { return };
+        let Some(s) = self.sitzung.as_mut() else { return };
+        let name = s.daten.schueler_name(schueler);
+        s.daten.loeschen_schueler(schueler);
+        self.ui.overlay = Overlay::Keins;
+        self.ui.undo.retain(|u| u.schueler != schueler);
+        if self.ui.screen == Screen::Schueler(schueler) {
+            self.ui.screen = Screen::Klassen;
+        }
+        self.cursor_auf_start();
+        self.geaendert(tx);
+        self.speichern_jetzt();
+        self.melden(format!("{name} endgültig gelöscht"), tx);
     }
 
     pub fn kurs_anlegen(&mut self, tx: &mut Tx) {

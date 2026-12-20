@@ -151,6 +151,22 @@ fn enter_im_fokussierten_feld_legt_fach_an() {
 }
 
 #[test]
+fn schueler_endgueltig_loeschen_entfernt_alle_daten() {
+    let mut rt = laufzeit(crate::demo::zustand());
+    let kind = rt.state.kinder()[0].id;
+    assert!(rt.state.daten().unwrap().eintraege.iter().any(|e| e.schueler_id == kind));
+    rt.update(move |s, tx| {
+        s.ui.overlay = Overlay::SchuelerLoeschen { schueler: kind };
+        s.schueler_loeschen(tx);
+    });
+    let d = rt.state.daten().unwrap();
+    assert!(d.schueler(kind).is_none());
+    assert!(!d.eintraege.iter().any(|e| e.schueler_id == kind));
+    assert!(!d.endnoten.iter().any(|n| n.schueler_id == kind));
+    assert_eq!(rt.state.ui.overlay, Overlay::Keins);
+}
+
+#[test]
 fn kurs_wechsel_mit_strg_ziffer() {
     let mut rt = laufzeit(crate::demo::zustand());
     let zweiter = rt.state.daten().unwrap().kurse_sortiert()[1].id;

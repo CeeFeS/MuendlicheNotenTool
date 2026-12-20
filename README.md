@@ -4,9 +4,11 @@
 
 Mündliche Noten ist ein kleines Programm für Lehrkräfte. Nach jeder Stunde gehst du mit der Tastatur einmal durch deine Lerngruppe und vergibst allen Schülerinnen und Schülern (SuS) eine Einschätzung von **−2 (schlecht) bis +2 (gut)**. Daraus berechnet das Programm einen transparenten Notenvorschlag, den du SuS und Eltern jederzeit erklären kannst.
 
+> **Alles bleibt auf deinem PC.** Namen und Bewertungen werden ausschließlich lokal und verschlüsselt auf deinem Rechner gespeichert – keine Cloud, kein Server, kein Konto, keine Weitergabe an Dritte. Das Programm ist nach den Grundsätzen der **DSGVO** gebaut (Datenschutz durch Technikgestaltung, Art. 25 DSGVO) und damit datenschutzkonform einsetzbar. [Details zu Datenschutz und DSGVO](#datenschutz-und-dsgvo)
+
+- **Datenschutz zuerst:** lokal, verschlüsselt, automatische Sperre, keine Telemetrie
 - Läuft auf **Windows, Mac und Linux**, ohne Internet, ohne Konto, ohne Server
-- Alle Daten bleiben **verschlüsselt auf deinem Rechner**
-- Kostenlos und quelloffen
+- Kostenlos und quelloffen – jede Zeile Code ist öffentlich überprüfbar
 
 ![Bewerten nach der Stunde](docs/bilder/bewerten.png)
 
@@ -149,17 +151,46 @@ Mit **Drucken** oder **Als PDF speichern** gibst du das Blatt weiter, etwa an Su
 
 ---
 
-## Datenschutz und Sicherheit
+## Datenschutz und DSGVO
 
-- **Nur auf deinem Rechner.** Namen und Bewertungen verlassen den Rechner nie. Die einzige Internetverbindung ist die abschaltbare Update-Suche: Sie fragt bei GitHub nach der neuesten Version und lädt sie gegebenenfalls herunter.
-- **Verschlüsselt.** Namen und Bewertungen liegen in einer verschlüsselten Datei (XChaCha20-Poly1305, Schlüssel per Argon2id aus deinem Passwort). Ohne Passwort oder Wiederherstellungsschlüssel ist sie nicht lesbar.
-- **Automatische Sperre** nach 10 Minuten ohne Eingabe (einstellbar), beim Zuklappen des Laptops und mit **Strg+L**.
-- **Automatische Sicherungen:** Bei jeder Änderung wird sofort gespeichert. Zusätzlich hebt das Programm die letzten 10 Stände und eine Sicherung pro Tag auf.
-- **Löschen zum Schuljahresende:** Unter **Klassen & Kurse** lässt sich eine Klasse mit allen Bewertungen endgültig löschen.
+**Kurz gesagt: Die Daten deiner SuS verlassen deinen PC nie.** Es gibt keine Cloud, keinen Server, kein Benutzerkonto, keine Telemetrie und keine Werbung. Niemand außer dir – auch nicht die Personen, die dieses Programm entwickeln – kann die Daten sehen.
 
-Wo die Datei liegt, steht unter **Einstellungen → Sicherheit und Sicherung**.
+### So erfüllt Mündliche Noten die Grundsätze der DSGVO
 
-Bitte kläre mit deiner Schulleitung bzw. den Vorgaben deines Bundeslandes, ob die Verarbeitung personenbezogener Daten von SuS auf deinem Gerät genehmigt werden muss. Die Verschlüsselung erfüllt die übliche Anforderung, personenbezogene Daten auf privaten Geräten verschlüsselt zu speichern.
+| Grundsatz der DSGVO | Umsetzung im Programm |
+| --- | --- |
+| **Datenschutz durch Technikgestaltung und datenschutzfreundliche Voreinstellungen** (Art. 25) | Alles läuft lokal. Verschlüsselung und automatische Sperre sind von Anfang an eingeschaltet und lassen sich nicht abschalten. |
+| **Vertraulichkeit und Sicherheit der Verarbeitung** (Art. 5 Abs. 1 lit. f, Art. 32) | Die Datei ist mit XChaCha20-Poly1305 verschlüsselt, der Schlüssel wird per Argon2id aus deinem Passwort abgeleitet. Automatische Sperre nach 10 Minuten ohne Eingabe, beim Zuklappen des Laptops und per **Strg+L**. Beim Sperren werden die Daten aus dem Arbeitsspeicher entfernt. |
+| **Keine Weitergabe, keine Auftragsverarbeitung, keine Drittlandübermittlung** (Art. 28, Art. 44 ff.) | Es gibt keinen Dienstleister, der Daten verarbeitet, und keinen Server – also auch keinen Auftragsverarbeitungsvertrag und keine Übermittlung ins Ausland. |
+| **Datenminimierung** (Art. 5 Abs. 1 lit. c) | Gespeichert werden nur Vor- und Nachname, Klasse, Fach, die Bewertungen und deine optionalen Notizen. Keine Fotos, Geburtsdaten, Adressen oder Kontaktdaten. |
+| **Transparenz und Richtigkeit** (Art. 5 Abs. 1 lit. a und d) | Rechenweg und Umrechnungstabelle sind offen und für alle SuS gleich. Korrekturen sind nur mit Grund möglich und bleiben nachvollziehbar. |
+| **Auskunftsrecht** (Art. 15) | Das Bewertungsblatt zeigt alle gespeicherten Einträge zu einer Person und lässt sich als PDF ausdrucken oder weitergeben. |
+| **Recht auf Berichtigung** (Art. 16) | Jeder Eintrag lässt sich korrigieren; Datum, alter Wert und Grund werden protokolliert. |
+| **Recht auf Löschung und Speicherbegrenzung** (Art. 17, Art. 5 Abs. 1 lit. e) | Einzelne SuS oder ganze Klassen lassen sich unter **Klassen & Kurse** mit allen Bewertungen endgültig löschen. Automatische Sicherungen rotieren von selbst (die letzten 10 Stände und Tagessicherungen der letzten 60 Tage). |
+
+**Die einzige Internetverbindung** ist die Update-Suche. Sie fragt bei GitHub nach der neuesten Programmversion und lädt sie gegebenenfalls herunter. Dabei werden **keinerlei Schülerdaten** übertragen; GitHub sieht wie bei jedem Webseitenaufruf nur die IP-Adresse deines Rechners. Wer auch das vermeiden möchte, schaltet die Suche unter **Einstellungen → Updates** ab.
+
+**Weitere Sicherheit:** Bei jeder Änderung wird sofort gespeichert, zusätzlich legt das Programm verschlüsselte Sicherungen an. Wo die Datei liegt, steht unter **Einstellungen → Sicherheit und Sicherung**.
+
+### Was du als Lehrkraft noch beachten solltest
+
+Ein Programm allein macht eine Datenverarbeitung nicht automatisch rechtmäßig – verantwortlich im Sinne der DSGVO bleibt die Schule. Mündliche Noten ist so gebaut, dass du die Anforderungen ohne zusätzlichen Aufwand erfüllen kannst. In vielen Bundesländern muss die Nutzung privater Geräte für Schülerdaten von der Schulleitung genehmigt werden; die Verschlüsselung erfüllt die dafür übliche Bedingung. Kläre das am besten kurz mit Schulleitung oder dem bzw. der Datenschutzbeauftragten.
+
+<details>
+<summary><strong>Vorlage: Angaben für das Verzeichnis von Verarbeitungstätigkeiten</strong></summary>
+
+| Angabe | Inhalt |
+| --- | --- |
+| Zweck | Dokumentation der mündlichen Mitarbeit als Grundlage der mündlichen Note |
+| Betroffene | Schülerinnen und Schüler der eigenen Lerngruppen |
+| Datenkategorien | Vor- und Nachname, Klasse, Fach, Datum der Stunde, Einschätzung (−2 bis +2), Abwesenheit, optionale Notiz, Endnote |
+| Empfänger | keine; Weitergabe nur durch die Lehrkraft selbst (z. B. ausgedrucktes Bewertungsblatt) |
+| Drittlandübermittlung | keine |
+| Speicherort | lokal auf dem Gerät der Lehrkraft, verschlüsselte Datei |
+| Löschfrist | nach Ablauf der schulrechtlichen Aufbewahrungsfrist durch Löschen der Klasse im Programm |
+| Technische und organisatorische Maßnahmen | Verschlüsselung (XChaCha20-Poly1305, Argon2id), Passwortschutz, automatische Sperre, Sperre bei Ruhezustand, verschlüsselte Sicherungen, keine Netzwerkübertragung von Schülerdaten |
+
+</details>
 
 ---
 
@@ -195,7 +226,7 @@ Beides zählt nicht in die Note. „Abwesend“ wird zusätzlich vermerkt (grau 
 Nein: Der Durchgang beginnt jede Stunde an einer anderen Stelle der Klasse (abschaltbar in den Einstellungen). Die Fairness-Hinweise in der Übersicht zeigen außerdem, wer zu selten bewertet wurde.
 
 **Jemand hat die Klasse verlassen.**
-Unter **Klassen & Kurse** beim Namen auf **ausgetreten** klicken. Der Name verschwindet aus dem Durchgang, die bisherigen Bewertungen bleiben erhalten.
+Unter **Klassen & Kurse** beim Namen auf **ausgetreten** klicken. Der Name verschwindet aus dem Durchgang, die bisherigen Bewertungen bleiben erhalten. Sollen die Daten ganz verschwinden, klickst du stattdessen auf den Papierkorb: Dann wird die Person mit allen Bewertungen endgültig gelöscht.
 
 **Mac: „Die App ist beschädigt und kann nicht geöffnet werden“.**
 Das ist die macOS-Meldung für nicht signierte Programme aus dem Internet. Öffne das Programm **Terminal** und gib ein:

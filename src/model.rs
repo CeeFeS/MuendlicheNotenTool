@@ -325,6 +325,15 @@ impl Daten {
         self.klassen.retain(|k| k.id != klasse_id);
     }
 
+    /// Entfernt ein Kind mit allen Einträgen und Endnoten aus allen Kursen.
+    pub fn loeschen_schueler(&mut self, schueler_id: Id) {
+        for k in &mut self.klassen {
+            k.schueler.retain(|s| s.id != schueler_id);
+        }
+        self.eintraege.retain(|e| e.schueler_id != schueler_id);
+        self.endnoten.retain(|n| n.schueler_id != schueler_id);
+    }
+
     pub fn freie_farbe(&self) -> u8 {
         let mut zaehler = [0usize; 8];
         for k in &self.kurse {

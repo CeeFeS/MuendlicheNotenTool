@@ -2,7 +2,7 @@
 name = "muendliche-noten"
 version = "0.1.0"
 edition = "2024"
-description = "Mündliche Noten: schnelle, faire und nachvollziehbare Einschätzung der mündlichen Mitarbeit"
+description = "Mündliche Mitarbeit schnell, fair und nachvollziehbar bewerten. Alle Daten bleiben verschlüsselt auf dem eigenen PC: keine Cloud, kein Konto, DSGVO-konform nutzbar."
 license = "Apache-2.0"
 repository = "https://github.com/CeeFeS/MuendlicheNotenTool"
 publish = false
@@ -27,6 +27,9 @@ csv = "1"
 directories = "6"
 ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+
+[target.'cfg(windows)'.dependencies]
+rune-update = { git = "https://github.com/anomalyco/rune", rev = "44176b2006271ffdb7d864279621cfbe3bf22451", default-features = false, features = ["win-install"] }
 
 [profile.release]
 lto = "thin"

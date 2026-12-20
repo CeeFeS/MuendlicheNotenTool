@@ -88,7 +88,7 @@ jobs:
             formate: tar-gz,deb,appimage
           - name: Windows
             os: windows-latest
-            formate: win-setup,win-zip,msix
+            formate: win-setup,win-zip
           - name: macOS (Apple Silicon)
             os: macos-latest
             formate: dmg
@@ -136,7 +136,6 @@ jobs:
             dist/*.AppImage
             dist/*-setup.exe
             dist/*.zip
-            dist/*.msix
             dist/*.dmg
           if-no-files-found: error
 
@@ -160,6 +159,8 @@ jobs:
           awk -v v="$V" '/^## /{p=($2==v); next} p' CHANGELOG.md > notizen.md
           if [ ! -s notizen.md ]; then echo "Verbesserungen und Fehlerbehebungen." > notizen.md; fi
           {
+            echo ""
+            echo "**Datenschutz:** Alle Namen und Bewertungen bleiben verschlüsselt auf dem eigenen PC – keine Cloud, kein Konto, keine Weitergabe an Dritte. DSGVO-konform nutzbar."
             echo ""
             echo "---"
             echo "**Download:** Windows: \`…-setup.exe\` · Mac (M1–M4): \`…-macos-aarch64.dmg\` · Mac (Intel): \`…-macos-x86_64.dmg\` · Linux: \`…AppImage\` oder \`.deb\`."

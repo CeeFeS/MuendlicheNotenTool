@@ -234,7 +234,7 @@ fn klasse_bearbeiten(s: &App, id: Id) -> El {
         let kid = kind.id;
         kinder = kinder.child(
             row().key(format!("kind-{kid}"))
-                .w(230.0)
+                .w(260.0)
                 .h(32.0)
                 .px(8.0)
                 .gap(8.0)
@@ -251,6 +251,19 @@ fn klasse_bearbeiten(s: &App, id: Id) -> El {
                         .cursor(Cursor::Pointer)
                         .help("Ausgetretene Kinder verschwinden aus dem Durchgang; ihre Bewertungen bleiben erhalten.")
                         .on_press(move |s: &mut App, tx: &mut Tx| s.ausgetreten_umschalten(kid, tx)),
+                )
+                .child(
+                    el().key("loeschen")
+                        .role("button")
+                        .label(format!("{} endgültig löschen", kind.name()))
+                        .size(24.0, 24.0)
+                        .center()
+                        .radius(4.0)
+                        .cursor(Cursor::Pointer)
+                        .hover(t::hover())
+                        .help("Endgültig löschen, mit allen Bewertungen")
+                        .on_press(move |s: &mut App, _: &mut Tx| s.ui.overlay = Overlay::SchuelerLoeschen { schueler: kid })
+                        .child(icon(&icons::PAPIERKORB, 13.0).color(t::tinte_leise())),
                 ),
         );
     }

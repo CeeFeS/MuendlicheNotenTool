@@ -25,7 +25,28 @@ fn spec() -> AppSpec<App> {
     }
 }
 
+/// Doppelklick auf die `setup.exe`: installiert nach `%LOCALAPPDATA%\Programs` und beendet sich.
+/// Bei einem normalen Start kehrt der Aufruf sofort zurück.
+#[cfg(windows)]
+fn windows_installer() {
+    rune_update::win_install::cli::run_if_asked_with_product(
+        || {
+            let mut produkt = rune_update::win_install::ProductSpec::new(
+                "Mündliche Noten",
+                "de.muendliche-noten.app",
+                "muendliche-noten.exe",
+                update::VERSION,
+            );
+            produkt.homepage = format!("https://github.com/{}", update::REPO);
+            Some(produkt)
+        },
+        || Some(Pfade::standard().ordner),
+    );
+}
+
 fn main() {
+    #[cfg(windows)]
+    windows_installer();
     rune::set_app_id("de.muendliche-noten.app");
     let app = RuneApp::new(spec());
     let handle = app.handle();

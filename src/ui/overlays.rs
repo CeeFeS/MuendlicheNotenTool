@@ -467,6 +467,29 @@ pub fn overlay(s: &App) -> El {
                     ),
             )
         }
+        Overlay::SchuelerLoeschen { schueler } => {
+            let name = d.schueler_name(*schueler);
+            let n = d.eintraege.iter().filter(|e| e.schueler_id == *schueler).count();
+            dialog(
+                "schueler-loeschen-dialog",
+                500.0,
+                col().gap(12.0)
+                    .child(titel("löschen", "Endgültig"))
+                    .child(widgets::hinweis(
+                        &icons::WARNUNG,
+                        &format!("{name} wird mit allen {n} Einträgen, Notizen und Endnoten aus allen Kursen gelöscht. Das lässt sich nicht rückgängig machen. Ältere automatische Sicherungen enthalten die Daten noch, bis sie rotiert werden (höchstens 60 Tage)."),
+                        t::rot(),
+                    ))
+                    .child(
+                        row().gap(8.0)
+                            .justify_end()
+                            .child(knopf("sl-abbrechen", "Abbrechen", None, Art::Normal, Some("Esc")).autofocus().on_press(|s: &mut App, _: &mut Tx| {
+                                s.ui.overlay = Overlay::Keins;
+                            }))
+                            .child(knopf("sl-ok", "Endgültig löschen", Some(&icons::PAPIERKORB), Art::Gefahr, None).on_press(|s: &mut App, tx: &mut Tx| s.schueler_loeschen(tx))),
+                    ),
+            )
+        }
         Overlay::KursLoeschen { kurs } => {
             let kurs = *kurs;
             let name = d.kurs_name(kurs);
