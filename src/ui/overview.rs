@@ -51,7 +51,7 @@ pub fn ansicht(s: &App) -> El {
     let zeitraum = e.zeitraum(s.ui.hj);
     let index = d.index(kurs_id);
     let stunden = index.stunden_im(zeitraum.0, zeitraum.1);
-    let kinder = s.kinder();
+    let kinder = s.kinder_liste();
     let auswertungen: Vec<_> = kinder.iter().map(|k| auswerten(&index, k.id, Some(zeitraum))).collect();
     let gesamt: usize = auswertungen.iter().map(|a| a.n).sum();
     let fair = grading::fairness(d, kurs_id, Some(zeitraum));
@@ -130,7 +130,7 @@ fn legende_punkt(farbe: rune::Color, label: &str) -> El {
 fn raster(s: &App, index: &model::Index<'_>, stunden: &[&model::Stunde], auswertungen: &[grading::Auswertung]) -> El {
     let Some(d) = s.daten() else { return el() };
     let e = &d.einstellungen;
-    let kinder = s.kinder();
+    let kinder = s.kinder_liste();
     let heute = heute();
 
     let mut kopfzeile = row().h(30.0).items_end().gap(t::S1).child(el().w(NAME_B));

@@ -166,6 +166,65 @@ fn schueler_endgueltig_loeschen_entfernt_alle_daten() {
     assert_eq!(rt.state.ui.overlay, Overlay::Keins);
 }
 
+fn namen(app: &App) -> Vec<String> {
+    app.kinder().iter().map(|k| k.name()).collect()
+}
+
+#[test]
+fn feste_reihenfolgen() {
+    use crate::model::Sortierung;
+    let mut rt = laufzeit(crate::demo::zustand());
+    rt.update(|s, tx| s.sortierung_setzen(Sortierung::Vorname, tx));
+    let n = namen(&rt.state);
+    let mut sortiert = n.clone();
+    sortiert.sort_by_key(|s| s.to_lowercase());
+    assert_eq!(n, sortiert, "nach Vorname sortiert");
+
+    rt.update(|s, tx| {
+        let klasse = s.daten().unwrap().kurs_klasse(s.ui.kurs.unwrap()).unwrap().id;
+        if let Some(k) = s.sitzung.as_mut().unwrap().daten.klasse_mut(klasse) {
+            k.schueler.reverse();
+        }
+        s.sortierung_setzen(Sortierung::Import, tx);
+    });
+    assert_eq!(namen(&rt.state).first().map(String::as_str), Some("Zoe Zimmermann"), "Reihenfolge wie in der Liste");
+    assert_eq!(rt.state.kinder_liste().first().map(|k| k.name()).as_deref(), Some("Zoe Zimmermann"));
+}
+
+#[test]
+fn zufall_ist_je_stunde_stabil_und_wechselt_danach() {
+    use crate::model::Sortierung;
+    let mut rt = laufzeit(crate::demo::zustand());
+    rt.update(|s, tx| s.sortierung_setzen(Sortierung::Zufall, tx));
+    let vorher = namen(&rt.state);
+    let mut alphabetisch = vorher.clone();
+    alphabetisch.sort();
+    assert_ne!(vorher, alphabetisch, "gemischt");
+    assert_eq!(rt.state.ui.cursor, 0, "Zufall beginnt oben");
+    let erster = vorher[0].clone();
+    tippe(&mut rt, "4");
+    assert_eq!(namen(&rt.state), vorher, "während der Stunde unverändert");
+    let kind = rt.state.kinder().iter().find(|k| k.name() == erster).map(|k| k.id).unwrap();
+    let st = rt.state.offene_stunde().unwrap().id;
+    assert_eq!(rt.state.daten().unwrap().aktuell(st, kind).map(|e| e.wert), Some(Wert::Punkte(1)), "bewertet wird, wer oben steht");
+    taste(&mut rt, Key::Enter, Mods::NONE);
+    taste(&mut rt, Key::Enter, Mods::NONE);
+    assert!(rt.state.offene_stunde().is_none());
+    assert_ne!(namen(&rt.state), vorher, "nächste Stunde neu gemischt");
+}
+
+#[test]
+fn wenigste_bewertungen_zuerst() {
+    use crate::model::Sortierung;
+    let mut rt = laufzeit(crate::demo::zustand());
+    rt.update(|s, tx| s.sortierung_setzen(Sortierung::WenigsteZuerst, tx));
+    let reihenfolge = namen(&rt.state);
+    assert_eq!(reihenfolge[0], "Quirin Quast", "Quirin hat in den Beispieldaten die wenigsten Bewertungen");
+    tippe(&mut rt, "5");
+    tippe(&mut rt, "5");
+    assert_eq!(namen(&rt.state), reihenfolge, "die laufende Stunde verschiebt niemanden");
+}
+
 #[test]
 fn kurs_wechsel_mit_strg_ziffer() {
     let mut rt = laufzeit(crate::demo::zustand());

@@ -87,9 +87,29 @@ pub struct Klasse {
 impl Klasse {
     /// Aktive Kinder, alphabetisch nach Nachname, dann Vorname.
     pub fn aktive(&self) -> Vec<&Schueler> {
+        self.aktive_nach(Sortierung::Nachname)
+    }
+
+    /// Aktive Kinder in einer festen Reihenfolge (Nachname, Vorname oder Import).
+    pub fn aktive_nach(&self, sortierung: Sortierung) -> Vec<&Schueler> {
         let mut v: Vec<&Schueler> = self.schueler.iter().filter(|s| !s.ausgetreten).collect();
-        v.sort_by_key(|s| s.sortier_schluessel());
+        match sortierung.fuer_listen() {
+            Sortierung::Vorname => v.sort_by_key(|s| (s.vorname.to_lowercase(), s.nachname.to_lowercase())),
+            Sortierung::Import => {}
+            _ => v.sort_by_key(|s| s.sortier_schluessel()),
+        }
         v
+    }
+}
+
+/// Mischt reproduzierbar: derselbe Startwert ergibt dieselbe Reihenfolge.
+fn mischen<T>(v: &mut [T], startwert: u64) {
+    let mut x = startwert.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
+    for i in (1..v.len()).rev() {
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        v.swap(i, (x % (i as u64 + 1)) as usize);
     }
 }
 
@@ -147,6 +167,65 @@ pub struct Halbjahr {
     pub ende: NaiveDate,
 }
 
+/// Reihenfolge der SuS im Durchgang.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Sortierung {
+    #[default]
+    Nachname,
+    Vorname,
+    Import,
+    /// Jede Stunde neu gemischt, innerhalb einer Stunde stabil.
+    Zufall,
+    /// Wer bisher am wenigsten bewertet wurde, kommt zuerst dran.
+    WenigsteZuerst,
+    /// Wer am längsten nicht bewertet wurde, kommt zuerst dran.
+    LaengsteZuerst,
+}
+
+impl Sortierung {
+    pub const ALLE: [Sortierung; 6] = [
+        Sortierung::Nachname,
+        Sortierung::Vorname,
+        Sortierung::Import,
+        Sortierung::Zufall,
+        Sortierung::WenigsteZuerst,
+        Sortierung::LaengsteZuerst,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Sortierung::Nachname => "Alphabetisch nach Nachname",
+            Sortierung::Vorname => "Alphabetisch nach Vorname",
+            Sortierung::Import => "Wie beim Import",
+            Sortierung::Zufall => "Zufällig, jede Stunde neu",
+            Sortierung::WenigsteZuerst => "Wenigste Bewertungen zuerst",
+            Sortierung::LaengsteZuerst => "Am längsten nicht bewertet zuerst",
+        }
+    }
+
+    pub fn beschreibung(self) -> &'static str {
+        match self {
+            Sortierung::Nachname => "Feste Reihenfolge, leicht zu finden.",
+            Sortierung::Vorname => "Feste Reihenfolge nach Rufnamen.",
+            Sortierung::Import => "Reihenfolge der eingefügten Liste, z. B. Sitzplan.",
+            Sortierung::Zufall => "Niemand steht immer am Anfang oder Ende.",
+            Sortierung::WenigsteZuerst => "Gleicht die Anzahl der Bewertungen aus.",
+            Sortierung::LaengsteZuerst => "Holt SuS nach vorn, die lange nicht dran waren.",
+        }
+    }
+
+    /// Ob die Reihenfolge fest ist, sodass ein rotierender Startpunkt sinnvoll ist.
+    pub fn fest(self) -> bool {
+        matches!(self, Sortierung::Nachname | Sortierung::Vorname | Sortierung::Import)
+    }
+
+    /// Feste Reihenfolge für Übersichten (Raster, Verwaltung): wechselnde Sortierungen
+    /// fallen dort auf den Nachnamen zurück, damit Namen an ihrem Platz bleiben.
+    pub fn fuer_listen(self) -> Sortierung {
+        if self.fest() { self } else { Sortierung::Nachname }
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Einstellungen {
     pub schuljahr: String,
@@ -158,6 +237,8 @@ pub struct Einstellungen {
     pub rotation: bool,
     #[serde(default = "an")]
     pub auto_update: bool,
+    #[serde(default)]
+    pub sortierung: Sortierung,
 }
 
 fn an() -> bool {
@@ -179,6 +260,7 @@ impl Einstellungen {
             sperre_minuten: 10,
             rotation: true,
             auto_update: true,
+            sortierung: Sortierung::Nachname,
         }
     }
 
@@ -261,6 +343,48 @@ impl Daten {
 
     pub fn schueler_name(&self, id: Id) -> String {
         self.schueler(id).map_or_else(|| "?".into(), Schueler::name)
+    }
+
+    /// SuS eines Kurses in der eingestellten Reihenfolge für den Durchgang. Wechselnde
+    /// Reihenfolgen zählen nur abgeschlossene Stunden, damit sie während einer Stunde stabil
+    /// bleiben; Gleichstände entscheidet der Nachname.
+    pub fn durchgang(&self, kurs_id: Id) -> Vec<&Schueler> {
+        let Some(klasse) = self.kurs_klasse(kurs_id) else { return Vec::new() };
+        let sortierung = self.einstellungen.sortierung;
+        let mut v = klasse.aktive_nach(sortierung);
+        if sortierung.fest() {
+            return v;
+        }
+        let offen = self.offene_stunde(kurs_id).map(|st| st.id);
+        if sortierung == Sortierung::Zufall {
+            let bisher = self.stunden.iter().filter(|st| st.kurs_id == kurs_id && Some(st.id) != offen).count() as u64;
+            mischen(&mut v, kurs_id.wrapping_mul(1_000_003) ^ bisher.wrapping_mul(7919));
+            return v;
+        }
+        let heute = Local::now().date_naive();
+        let (von, bis) = self.einstellungen.zeitraum(self.einstellungen.halbjahr_von(heute));
+        let geschlossen: HashMap<Id, NaiveDate> = self
+            .stunden
+            .iter()
+            .filter(|st| st.kurs_id == kurs_id && st.abgeschlossen.is_some() && st.datum >= von && st.datum <= bis)
+            .map(|st| (st.id, st.datum))
+            .collect();
+        let mut anzahl: HashMap<Id, usize> = HashMap::new();
+        let mut letzte: HashMap<Id, NaiveDate> = HashMap::new();
+        let index = self.index(kurs_id);
+        for ((stunde, kind), e) in &index.gueltig {
+            let Some(datum) = geschlossen.get(stunde) else { continue };
+            if matches!(e.wert, Wert::Punkte(_)) {
+                *anzahl.entry(*kind).or_default() += 1;
+                let l = letzte.entry(*kind).or_insert(*datum);
+                *l = (*l).max(*datum);
+            }
+        }
+        match sortierung {
+            Sortierung::WenigsteZuerst => v.sort_by_key(|k| anzahl.get(&k.id).copied().unwrap_or(0)),
+            _ => v.sort_by_key(|k| letzte.get(&k.id).copied()),
+        }
+        v
     }
 
     /// Kurse sortiert nach Klasse und Fach, wie in der Seitenleiste.

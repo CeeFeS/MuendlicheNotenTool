@@ -519,9 +519,24 @@ impl App {
         tx.instant();
     }
 
+    /// SuS des Kurses in der eingestellten Reihenfolge des Durchgangs.
     pub fn kinder(&self) -> Vec<&Schueler> {
         let Some(d) = self.daten() else { return Vec::new() };
-        self.ui.kurs.and_then(|k| d.kurs_klasse(k)).map(Klasse::aktive).unwrap_or_default()
+        self.ui.kurs.map(|k| d.durchgang(k)).unwrap_or_default()
+    }
+
+    /// SuS des Kurses in fester Reihenfolge für Übersichten.
+    pub fn kinder_liste(&self) -> Vec<&Schueler> {
+        let Some(d) = self.daten() else { return Vec::new() };
+        let sortierung = d.einstellungen.sortierung;
+        self.ui.kurs.and_then(|k| d.kurs_klasse(k)).map(|k| k.aktive_nach(sortierung)).unwrap_or_default()
+    }
+
+    pub fn sortierung_setzen(&mut self, sortierung: crate::model::Sortierung, tx: &mut Tx) {
+        let Some(s) = self.sitzung.as_mut() else { return };
+        s.daten.einstellungen.sortierung = sortierung;
+        self.cursor_auf_start();
+        self.geaendert(tx);
     }
 
     pub fn offene_stunde(&self) -> Option<&Stunde> {
@@ -534,7 +549,7 @@ impl App {
         let Some(d) = self.daten() else { return 0 };
         let Some(kurs) = self.ui.kurs else { return 0 };
         let n = self.kinder().len();
-        if n == 0 || !d.einstellungen.rotation {
+        if n == 0 || !d.einstellungen.rotation || !d.einstellungen.sortierung.fest() {
             return 0;
         }
         let bisher = d.stunden.iter().filter(|s| s.kurs_id == kurs).count();

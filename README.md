@@ -70,6 +70,19 @@ Fertig. Ab jetzt reicht nach jeder Stunde der Durchgang unten.
 
 Öffne den Kurs (in der linken Leiste oder mit **Strg+1**, **Strg+2** …). Der erste Name ist markiert.
 
+In welcher **Reihenfolge** die SuS drankommen, stellst du unter **Einstellungen → Fairness und Ablauf** ein:
+
+| Reihenfolge | Wofür |
+| --- | --- |
+| Alphabetisch nach Nachname | Feste Reihenfolge, leicht zu finden (Standard) |
+| Alphabetisch nach Vorname | Feste Reihenfolge nach Rufnamen |
+| Wie beim Import | Reihenfolge der eingefügten Liste, z. B. nach Sitzplan |
+| Zufällig, jede Stunde neu | Niemand steht immer am Anfang oder Ende |
+| Wenigste Bewertungen zuerst | Gleicht die Anzahl der Bewertungen aus |
+| Am längsten nicht bewertet zuerst | Holt SuS nach vorn, die lange nicht dran waren |
+
+Die Reihenfolge bleibt während einer Stunde gleich – auch bei den fairnessbasierten Varianten springt beim Bewerten niemand um.
+
 | Taste | Bedeutung |
 | --- | --- |
 | **1** | Schlecht (−2) |
@@ -223,7 +236,7 @@ Auf dem Sperrbildschirm auf **Passwort vergessen?** klicken und den Wiederherste
 Beides zählt nicht in die Note. „Abwesend“ wird zusätzlich vermerkt (grau im Raster), „Überspringen“ bedeutet nur, dass du in dieser Stunde keine Einschätzung abgegeben hast.
 
 **Stehen nicht immer dieselben SuS am Ende der Liste?**
-Nein: Der Durchgang beginnt jede Stunde an einer anderen Stelle der Klasse (abschaltbar in den Einstellungen). Die Fairness-Hinweise in der Übersicht zeigen außerdem, wer zu selten bewertet wurde.
+Nein: Bei fester Reihenfolge beginnt der Durchgang jede Stunde an einer anderen Stelle der Klasse. Alternativ kannst du die Reihenfolge zufällig mischen oder SuS mit den wenigsten Bewertungen nach vorn holen lassen (Einstellungen → Fairness und Ablauf). Die Fairness-Hinweise in der Übersicht zeigen außerdem, wer zu selten bewertet wurde.
 
 **Jemand hat die Klasse verlassen.**
 Unter **Klassen & Kurse** beim Namen auf **ausgetreten** klicken. Der Name verschwindet aus dem Durchgang, die bisherigen Bewertungen bleiben erhalten. Sollen die Daten ganz verschwinden, klickst du stattdessen auf den Papierkorb: Dann wird die Person mit allen Bewertungen endgültig gelöscht.
@@ -258,7 +271,12 @@ target/debug/muendliche-noten --list-scenes
 target/debug/muendliche-noten --scene uebersicht --snap uebersicht.png --settle --size 1280x820
 ```
 
-**Neue Version veröffentlichen:** In `Cargo.toml` die `version` erhöhen, oben in `CHANGELOG.md` einen Abschnitt `## <Version>` ergänzen, committen und auf `main` pushen. Der Workflow [`release.yml`](.github/workflows/release.yml) testet, baut alle Pakete (Windows, macOS Apple Silicon und Intel, Linux) und veröffentlicht sie als GitHub Release – aber nur, wenn alle Plattformen erfolgreich gebaut wurden. Fehlen in einem vorhandenen Release Pakete, ergänzt der nächste Lauf sie automatisch. Installierte Programme finden das Update danach von selbst.
+**Neue Version veröffentlichen:** Einfach auf `main` pushen. Der Workflow [`release.yml`](.github/workflows/release.yml) vergibt bei jedem Push mit Code-Änderungen automatisch die nächste Patch-Version (0.1.0 → 0.1.1 → …), schreibt sie ins Programm, baut alle Pakete (Windows, macOS Apple Silicon und Intel, Linux) und veröffentlicht sie als GitHub Release – aber nur, wenn alle Plattformen erfolgreich gebaut wurden. Installierte Programme finden das Update danach von selbst.
+
+- **Größere Versionssprünge** (z. B. 0.2.0 oder 1.0.0): `version` in `Cargo.toml` erhöhen; ist sie höher als das letzte Release, wird sie übernommen.
+- **Versionshinweise:** Steht in `CHANGELOG.md` ein Abschnitt `## <Version>`, wird er verwendet, sonst die Commit-Nachrichten seit dem letzten Release – also aussagekräftige deutsche Commit-Nachrichten schreiben, die Lehrkräfte in der App unter „Was ist neu“ sehen.
+- **Nur Doku geändert** (`*.md`, `docs/`): Es wird getestet, aber kein Release erstellt.
+- Fehlen in einem Release Pakete (z. B. nach einem fehlgeschlagenen Build), ergänzt der nächste Lauf sie.
 
 Aufbau des Quellcodes:
 

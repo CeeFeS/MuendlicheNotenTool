@@ -1,7 +1,7 @@
 name: Release
 
-# Jeder Push auf main wird getestet. Steht in Cargo.toml eine Version, zu der es noch kein
-# vollständiges Release gibt, werden alle Pakete gebaut und als GitHub Release veröffentlicht.
+# Jeder Push auf main wird getestet. Enthält er Code-Änderungen, bekommt er automatisch die
+# nächste Version, alle Pakete werden gebaut und als GitHub Release veröffentlicht.
 on:
   push:
     branches: [main]
@@ -32,39 +32,43 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
+      letzte: ${{ steps.v.outputs.letzte }}
       neu: ${{ steps.v.outputs.neu }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # Jeder Push mit Code-Änderungen erhält die nächste Patch-Version. Größere Sprünge
+      # (0.2.0, 1.0.0) werden in Cargo.toml gesetzt und übernommen, sobald sie höher sind.
+      # Fehlen im letzten Release Pakete und gibt es nichts Neues, wird es erneut gebaut.
       - id: v
         env:
           GH_TOKEN: ${{ github.token }}
           NEU_BAUEN: ${{ inputs.neu_bauen }}
         run: |
-          V=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          echo "version=$V" >> "$GITHUB_OUTPUT"
-          if [ "$NEU_BAUEN" = "true" ]; then
-            echo "neu=true" >> "$GITHUB_OUTPUT"
-            echo "Version $V wird auf Wunsch neu gebaut."
-            exit 0
-          fi
-          if ! git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then
-            echo "neu=true" >> "$GITHUB_OUTPUT"
-            echo "Neue Version $V wird gebaut und veröffentlicht."
-            exit 0
-          fi
-          VORHANDEN=$(gh release view "v$V" --json assets -q '.assets[].name' 2>/dev/null || true)
-          FEHLT=""
-          for p in $PAKETE; do
-            printf '%s\n' "$VORHANDEN" | grep -qx "$p" || FEHLT="$FEHLT $p"
-          done
-          if [ -n "$FEHLT" ]; then
-            echo "neu=true" >> "$GITHUB_OUTPUT"
-            echo "Release v$V ist unvollständig, es fehlt:$FEHLT"
+          BASIS=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          LETZTE=$(git tag -l 'v[0-9]*' --sort=-v:refname | head -1 | sed 's/^v//')
+          hoeher() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -1)" = "$1" ]; }
+          unvollstaendig() {
+            VORHANDEN=$(gh release view "v$1" --json assets -q '.assets[].name' 2>/dev/null || true)
+            for p in $PAKETE; do printf '%s\n' "$VORHANDEN" | grep -qx "$p" || return 0; done
+            return 1
+          }
+          ausgeben() { echo "version=$1" >> "$GITHUB_OUTPUT"; echo "neu=$2" >> "$GITHUB_OUTPUT"; echo "letzte=$LETZTE" >> "$GITHUB_OUTPUT"; echo "$3"; }
+
+          if [ -z "$LETZTE" ]; then
+            ausgeben "$BASIS" true "Erstes Release: $BASIS"
+          elif [ "$NEU_BAUEN" = "true" ]; then
+            ausgeben "$LETZTE" true "Version $LETZTE wird auf Wunsch neu gebaut."
+          elif [ -n "$(git diff --name-only "v$LETZTE" HEAD -- . ':(exclude)*.md' ':(exclude)docs/**')" ]; then
+            IFS=. read -r MA MI PA <<< "$LETZTE"
+            V="$MA.$MI.$((PA + 1))"
+            if hoeher "$BASIS" "$V"; then V="$BASIS"; fi
+            ausgeben "$V" true "Neue Version $V (vorher $LETZTE)."
+          elif unvollstaendig "$LETZTE"; then
+            ausgeben "$LETZTE" true "Release $LETZTE ist unvollständig und wird ergänzt."
           else
-            echo "neu=false" >> "$GITHUB_OUTPUT"
-            echo "Version $V ist vollständig veröffentlicht, es wird nur getestet."
+            ausgeben "$LETZTE" false "Keine Code-Änderungen seit $LETZTE, es wird nur getestet."
           fi
 
   tests:
@@ -103,6 +107,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
+
+      - name: Version setzen
+        shell: bash
+        run: perl -0pi -e 's/^version = "[^"]*"/version = "${{ needs.version.outputs.version }}"/m' Cargo.toml && grep -m1 '^version' Cargo.toml
 
       - name: Rune-CLI
         run: cargo install --locked --git https://github.com/anomalyco/rune --rev ${{ env.RUNE_REV }} rune-cli
@@ -147,6 +155,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/download-artifact@v8
         with:
@@ -156,7 +166,11 @@ jobs:
       - name: Versionshinweise
         run: |
           V="${{ needs.version.outputs.version }}"
-          awk -v v="$V" '/^## /{p=($2==v); next} p' CHANGELOG.md > notizen.md
+          L="${{ needs.version.outputs.letzte }}"
+          awk -v v="$V" '/^## /{p=($2==v); next} p' CHANGELOG.md | sed '/^[[:space:]]*$/d' > notizen.md
+          if [ ! -s notizen.md ] && [ -n "$L" ] && [ "$L" != "$V" ]; then
+            git log --no-merges --pretty='- %s' "v$L..HEAD" > notizen.md
+          fi
           if [ ! -s notizen.md ]; then echo "Verbesserungen und Fehlerbehebungen." > notizen.md; fi
           {
             echo ""

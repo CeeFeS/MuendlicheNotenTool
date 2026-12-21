@@ -1,7 +1,9 @@
 # Änderungen
 
-Neue Einträge oben. Die Überschrift muss genau `## <Version>` lauten, damit der Text
-im GitHub Release und in der App unter „Was ist neu“ erscheint.
+Versionen werden bei jedem Push automatisch vergeben; ohne eigenen Abschnitt erscheinen die
+Commit-Nachrichten als Versionshinweise. Für ausführlichere Hinweise einen Abschnitt mit genau
+`## <Version>` ergänzen (neue Einträge oben) – er erscheint dann im GitHub Release und in der
+App unter „Was ist neu“.
 
 ## 0.1.0
 

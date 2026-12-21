@@ -1,13 +1,14 @@
 //! Einstellungen: Schuljahr und Halbjahre, Umrechnungstabelle, Mindestanzahl, Sperrzeit,
-//! Startrotation, Passwort sowie Sicherung exportieren und einspielen.
+//! Reihenfolge und Startrotation, Passwort sowie Sicherung exportieren und einspielen.
 
-use rune::{El, FileDialogOptions, Tx, col, el, row, text};
+use rune::{Color, Cursor, El, FileDialogOptions, Tx, col, el, row, text};
 
 use super::icons;
 use super::theme::{self as t};
 use super::widgets::{self, Art, Kopf, knopf};
 use crate::app::{App, Overlay};
 use crate::grading;
+use crate::model::Sortierung;
 
 fn exportieren(s: &mut App, tx: &mut Tx) {
     s.speichern_jetzt();
@@ -40,6 +41,46 @@ fn importieren(_s: &mut App, tx: &mut Tx) {
         Ok(None) => {}
         Err(e) => s.fehler(format!("Dialog nicht verfügbar: {e:?}"), tx),
     });
+}
+
+fn reihenfolge(aktuell: Sortierung) -> El {
+    let mut liste = col()
+        .key("sortierung")
+        .role("radiogroup")
+        .label("Reihenfolge im Durchgang")
+        .gap(t::S1)
+        .child(text("Reihenfolge im Durchgang").font(t::KLEIN_FETT).color(t::tinte_weich()).mb(t::S1));
+    for sortierung in Sortierung::ALLE {
+        let gewaehlt = sortierung == aktuell;
+        liste = liste.child(
+            row().key(format!("sortierung-{sortierung:?}"))
+                .role("radio")
+                .checked(gewaehlt)
+                .label(sortierung.name())
+                .focusable(true)
+                .min_h(t::H)
+                .px(t::S3)
+                .py(t::S1)
+                .gap(t::S3)
+                .items_center()
+                .radius(t::R)
+                .cursor(Cursor::Pointer)
+                .fill(if gewaehlt { t::auswahl() } else { t::papier() })
+                .border(t::RAHMEN, if gewaehlt { t::tinte() } else { Color::TRANSPARENT })
+                .hover(t::hover())
+                .on_press(move |s: &mut App, tx: &mut Tx| s.sortierung_setzen(sortierung, tx))
+                .child(
+                    el().size(16.0, 16.0)
+                        .center()
+                        .radius(8.0)
+                        .border(1.4, t::tinte())
+                        .child(if gewaehlt { el().size(8.0, 8.0).radius(4.0).fill(t::tinte()) } else { el() }),
+                )
+                .child(text(sortierung.name()).font(t::TEXT_FETT).color(t::tinte()).w(250.0).shrink().truncate())
+                .child(text(sortierung.beschreibung()).font(t::KLEIN).color(t::tinte_weich()).grow(1.0).shrink().truncate()),
+        );
+    }
+    liste
 }
 
 pub fn ansicht(s: &App) -> El {
@@ -119,12 +160,17 @@ pub fn ansicht(s: &App) -> El {
                 .child(widgets::feld("min-bewertungen", Some("Notenvorschlag ab … Bewertungen"), &s.f.min_bewertungen, |s| &mut s.f.min_bewertungen, "5").w(240.0))
                 .child(widgets::feld("sperre", Some("Automatisch sperren nach … Minuten"), &s.f.sperre, |s| &mut s.f.sperre, "10").w(240.0)),
         )
-        .child(widgets::kontrollkaestchen(
-            "rotation",
-            e.rotation,
-            "Startposition des Durchgangs rotiert jede Stunde (damit nicht immer dieselben Kinder am Ende stehen)",
-            |s, tx| s.rotation_umschalten(tx),
-        ));
+        .child(reihenfolge(e.sortierung))
+        .child(if e.sortierung.fest() {
+            widgets::kontrollkaestchen(
+                "rotation",
+                e.rotation,
+                "Startpunkt rotiert jede Stunde, damit nicht immer dieselben SuS am Ende stehen",
+                |s, tx| s.rotation_umschalten(tx),
+            )
+        } else {
+            el()
+        });
 
     let uebernehmen = col()
         .gap(t::S2)
